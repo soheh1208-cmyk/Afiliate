@@ -414,6 +414,8 @@
         affiliateLink: 'https://shop.example.id/lumiere-serum?ref=csai',
         affiliateStyle: 'Problem & Solution',
         productImage: null,
+        productImageName: '',
+        productVisualSummary: '',
         outputs: {
           idea: 'Rahasia kulit cerah tanpa rasa lengket dalam rutinitas pagi 30 detik.',
           title: 'Kulit Kusam Bikin Kurang PD? Coba Rutinitas 30 Detik Ini!',
@@ -551,6 +553,7 @@
           if (Array.isArray(parsed.mediaLibrary)) State.mediaLibrary = parsed.mediaLibrary;
           if (Array.isArray(parsed.scheduleItems)) State.scheduleItems = parsed.scheduleItems;
         }
+        App.syncMediaFromState();
         if (State.savedProjects.length === 0) {
           State.savedProjects.push(JSON.parse(JSON.stringify(State.project)));
         }
@@ -744,6 +747,7 @@
 Ide/Nama: ${params.idea}
 Tema: ${params.theme}
 Produk: ${params.product}
+Analisis Visual Foto Produk: ${State.project.productVisualSummary || 'Belum ada foto produk diunggah'}
 Target Penonton: ${params.audience}
 Platform: ${params.platform}
 Durasi: ${params.duration} detik
@@ -775,6 +779,9 @@ Berikan JSON valid dengan field: idea, title, hook, fullScript, presenterDialog,
       generateDeterministicIndonesian(p) {
         const prod = p.product || p.idea || 'Produk Unggulan';
         const aud = p.audience || 'Kreator & Pembeli Cerdas';
+        const visualNote = State.project.productVisualSummary
+          ? ` Menampilkan foto produk asli (${State.project.productVisualSummary})`
+          : '';
         const dur = Number(p.duration) || 30;
         const s1 = Math.max(3, Math.round(dur * 0.15));
         const s2 = Math.max(5, Math.round(dur * 0.35));
@@ -787,7 +794,7 @@ Berikan JSON valid dengan field: idea, title, hook, fullScript, presenterDialog,
           hook: `Tunggu dulu! 90% ${aud} masih melakukan kesalahan ini sebelum mengenal ${prod}!`,
           fullScript: `[0-${s1}s HOOK] Tunggu dulu! 90% ${aud} masih sering melewatkan solusi praktis ini.\n[${s1}-${s1+s2}s ISI & EDUKASI] Dengan pendekatan ${p.theme}, ${prod} dirancang khusus agar hasil lebih cepat, rapi, dan terukur tanpa ribet.\n[${s1+s2}-${s1+s2+s3}s DEMONSTRASI] Lihat perbedaannya secara langsung — fitur utamanya bekerja otomatis sesuai kebutuhan ${aud}.\n[${dur-s4}-${dur}s CTA] Klik tautan sekarang untuk mulai mencoba ${prod} hari ini!`,
           presenterDialog: `Halo teman-teman! Kalau kamu termasuk ${aud} yang ingin hasil maksimal tanpa buang waktu, wajib kenalan sama ${prod}. Gaya kerjanya praktis banget, cocok buat kebutuhan ${p.platform}. Yuk cek detail lengkapnya sekarang sebelum kuota promo habis!`,
-          visualDirection: `Rasio ${State.project.aspectRatio}, pencahayaan kontras Navy & Gold studio, teks hook tebal di 3 detik awal, B-roll demonstrasi nyata.`,
+          visualDirection: `Rasio ${State.project.aspectRatio}, pencahayaan kontras Navy & Gold studio, teks hook tebal di 3 detik awal.${visualNote}`,
           musicStyle: `Musik ${p.tone.includes('Santai') ? 'Santai Lo-Fi' : 'Promosi Energetic'} (115 BPM)`,
           transitionStyle: 'Whip Pan & Smooth Scale',
           cta: `Klik Tautan Sekarang — Dapatkan ${prod} Untuk ${aud}!`,
@@ -1742,6 +1749,7 @@ Berikan JSON valid dengan field: idea, title, hook, fullScript, presenterDialog,
         const found = State.savedProjects.find(p => p.id === id);
         if (!found) return;
         State.project = JSON.parse(JSON.stringify(found));
+        this.syncMediaFromState();
         UI.updateHeaderInfo();
         StudioEngine.drawCurrentFrame();
         UI.switchTab('dashboard');
@@ -1775,48 +1783,174 @@ Berikan JSON valid dengan field: idea, title, hook, fullScript, presenterDialog,
         UI.toast('Proyek dihapus permanen.', 'info');
       },
 
-      handleProductImageUpload(input) {
-        const file = input.files?.[0];
-        if (!file) return;
-        const reader = new FileReader();
-        reader.onload = (e) => {
+      syncMediaFromState() {
+        if (State.project.productImage) {
           const img = new Image();
           img.onload = () => {
             StudioEngine.productImgObj = img;
-            State.mediaLibrary.unshift({
-              id: 'med_' + Date.now(),
-              folder: 'Foto Produk',
-              name: file.name,
-              type: 'image',
-              meta: `${Math.round(file.size / 1024)} KB • Upload Lokal`
-            });
-            persistState();
             StudioEngine.drawCurrentFrame();
-            UI.toast(`Foto produk "${file.name}" dimuat ke Studio!`, 'success');
           };
-          img.src = e.target.result;
-        };
-        reader.readAsDataURL(file);
+          img.src = State.project.productImage;
+        } else {
+          StudioEngine.productImgObj = null;
+        }
+        if (State.project.avatar && State.project.avatar.customPhoto) {
+          const avImg = new Image();
+          avImg.onload = () => {
+            StudioEngine.avatarImgObj = avImg;
+            StudioEngine.drawCurrentFrame();
+          };
+          avImg.src = State.project.avatar.customPhoto;
+        } else {
+          StudioEngine.avatarImgObj = null;
+        }
       },
 
-      handleAvatarPhotoUpload(input) {
+      compressAndAnalyzeImage(file, maxDim = 900, quality = 0.82) {
+        return new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onerror = reject;
+          reader.onload = (e) => {
+            const img = new Image();
+            img.onerror = reject;
+            img.onload = () => {
+              const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
+              const w = Math.max(1, Math.round(img.width * scale));
+              const h = Math.max(1, Math.round(img.height * scale));
+              const off = document.createElement('canvas');
+              off.width = w;
+              off.height = h;
+              const ctx = off.getContext('2d');
+              ctx.drawImage(img, 0, 0, w, h);
+
+              // Sample dominant color & orientation for offline visual recognition
+              let r = 0, g = 0, b = 0, count = 0;
+              try {
+                const data = ctx.getImageData(0, 0, w, h).data;
+                const step = Math.max(4, Math.floor(data.length / 4000) * 4);
+                for (let i = 0; i < data.length; i += step) {
+                  r += data[i]; g += data[i + 1]; b += data[i + 2]; count++;
+                }
+              } catch (_) {}
+              const avgR = count ? Math.round(r / count) : 30;
+              const avgG = count ? Math.round(g / count) : 80;
+              const avgB = count ? Math.round(b / count) : 160;
+              const toneDesc = (avgR > 180 && avgG > 180 && avgB > 180) ? 'cerah bersih & minimalis'
+                : (avgR > avgB + 35) ? 'hangat elegan bernuansa emas/amber'
+                : (avgB > avgR + 30) ? 'segar modern bernuansa biru/sejuk'
+                : 'kontras studio komersial';
+              const orientDesc = h > w ? 'potret vertikal' : (w > h ? 'lanskap melebar' : 'persegi presisi');
+
+              const dataUrl = off.toDataURL('image/jpeg', quality);
+              resolve({ dataUrl, img, width: w, height: h, toneDesc, orientDesc });
+            };
+            img.src = e.target.result;
+          };
+          reader.readAsDataURL(file);
+        });
+      },
+
+      async handleProductImageUpload(input) {
+        const file = input.files?.[0];
+        if (!file) return;
+        UI.toast('Memproses, mengompres & menganalisis foto produk...', 'info');
+        try {
+          const { dataUrl, img, width, height, toneDesc, orientDesc } = await this.compressAndAnalyzeImage(file, 900, 0.82);
+          StudioEngine.productImgObj = img;
+          State.project.productImage = dataUrl;
+          State.project.productImageName = file.name;
+
+          // Derive clean product name from filename if user hasn't customized it yet
+          const cleanFileTitle = file.name.replace(/\.[^/.]+$/, '').replace(/[_-]+/g, ' ').replace(/\s+/g, ' ').trim();
+          if (cleanFileTitle && (!State.project.productName || State.project.productName === 'Lumiere Vit-C Glow Serum')) {
+            State.project.productName = cleanFileTitle.replace(/\w/g, c => c.toUpperCase());
+          }
+
+          let visualSummary = `Foto produk asli (${orientDesc} ${width}x${height}px) dengan pencahayaan ${toneDesc}.`;
+
+          // Optional Gemini Vision Multimodal Recognition if API key is configured
+          const apiKey = (State.user.geminiApiKey || '').trim();
+          if (apiKey) {
+            try {
+              const base64Data = dataUrl.split(',')[1];
+              const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                  contents: [{
+                    parts: [
+                      { text: 'Identifikasi produk pada foto ini dalam bahasa Indonesia secara singkat & akurat (maksimal 2 kalimat). Sebutkan jenis produk, kemasan/warna utama, dan keunggulan visual yang terlihat tanpa mengarang klaim medis. Kembalikan JSON: {"detectedName":"...","visualSummary":"...","suggestedBenefits":"..."}' },
+                      { inlineData: { mimeType: 'image/jpeg', data: base64Data } }
+                    ]
+                  }],
+                  generationConfig: { responseMimeType: 'application/json' }
+                })
+              });
+              const vData = await res.json();
+              const vText = vData?.candidates?.[0]?.content?.parts?.[0]?.text;
+              if (vText) {
+                const parsedV = JSON.parse(vText);
+                if (parsedV.detectedName) State.project.productName = parsedV.detectedName;
+                if (parsedV.visualSummary) visualSummary = parsedV.visualSummary;
+                if (parsedV.suggestedBenefits) State.project.productBenefits = parsedV.suggestedBenefits;
+              }
+            } catch (_) {
+              // Fallback to local visual summary silently
+            }
+          }
+
+          State.project.productVisualSummary = visualSummary;
+          if (!State.project.productDesc || State.project.productDesc.includes('Lumiere Vit-C Glow Serum')) {
+            State.project.productDesc = `${State.project.productName} — ${visualSummary}`;
+          }
+
+          State.mediaLibrary.unshift({
+            id: 'med_' + Date.now(),
+            folder: 'Foto Produk',
+            name: file.name,
+            type: 'image',
+            meta: `${width}x${height} • Tersimpan Permanen`
+          });
+
+          persistState();
+          StudioEngine.drawCurrentFrame();
+          if (State.activeTab === 'affiliate' || State.activeTab === 'content-gen' || State.activeTab === 'dashboard') {
+            UI.renderActiveView();
+          }
+          UI.toast(`Foto "${file.name}" tersimpan permanen & terbaca AI!`, 'success');
+        } catch (err) {
+          UI.toast('Gagal membaca foto produk. Pastikan format JPG/PNG/WebP valid.', 'error');
+        }
+      },
+
+      clearProductImage() {
+        State.project.productImage = null;
+        State.project.productImageName = '';
+        State.project.productVisualSummary = '';
+        StudioEngine.productImgObj = null;
+        persistState();
+        StudioEngine.drawCurrentFrame();
+        UI.renderActiveView();
+        UI.toast('Foto produk dihapus dari proyek aktif.', 'info');
+      },
+
+      async handleAvatarPhotoUpload(input) {
         const file = input.files?.[0];
         if (!file) return;
         if (!State.project.avatar.consentChecked) {
           UI.toast('Centang persetujuan pemilik foto terlebih dahulu!', 'warning');
           return;
         }
-        const reader = new FileReader();
-        reader.onload = (e) => {
-          const img = new Image();
-          img.onload = () => {
-            StudioEngine.avatarImgObj = img;
-            StudioEngine.drawCurrentFrame();
-            UI.toast('Foto presenter kustom aktif dengan lip-sync!', 'success');
-          };
-          img.src = e.target.result;
-        };
-        reader.readAsDataURL(file);
+        try {
+          const { dataUrl, img } = await this.compressAndAnalyzeImage(file, 512, 0.85);
+          StudioEngine.avatarImgObj = img;
+          State.project.avatar.customPhoto = dataUrl;
+          persistState();
+          StudioEngine.drawCurrentFrame();
+          UI.toast('Foto presenter kustom tersimpan permanen & aktif!', 'success');
+        } catch (_) {
+          UI.toast('Gagal memuat foto presenter.', 'error');
+        }
       },
 
       downloadProjectJSON() {
@@ -1949,7 +2083,7 @@ Berikan JSON valid dengan field: idea, title, hook, fullScript, presenterDialog,
                   <input id="cg_theme" value="${p.theme}" class="w-full p-2.5 rounded-xl bg-slate-100 dark:bg-navy-800 border border-slate-300 dark:border-navy-700" />
                 </div>
                 <div>
-                  <label class="font-semibold block mb-1">Produk yang Dipromosikan</label>
+                  <label class="font-semibold block mb-1">Produk yang Dipromosikan ${p.productImage ? '<span class="text-emerald-400">(✓ Foto Terhubung)</span>' : ''}</label>
                   <input id="cg_product" value="${p.productName}" class="w-full p-2.5 rounded-xl bg-slate-100 dark:bg-navy-800 border border-slate-300 dark:border-navy-700" />
                 </div>
                 <div>
@@ -2047,9 +2181,21 @@ Berikan JSON valid dengan field: idea, title, hook, fullScript, presenterDialog,
               </div>
 
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-                <div class="sm:col-span-2">
-                  <label class="font-semibold block mb-1">Upload Foto Produk Asli (Tampil di Studio Canvas)</label>
-                  <input type="file" accept="image/*" onchange="App.handleProductImageUpload(this)" class="w-full p-2 rounded-xl bg-slate-100 dark:bg-navy-800 border border-dashed border-skybrand-400" />
+                <div class="sm:col-span-2 p-3 rounded-xl bg-slate-50 dark:bg-navy-800/80 border border-dashed border-skybrand-400 space-y-2">
+                  <div class="flex items-center justify-between">
+                    <label class="font-bold text-skybrand-600 dark:text-skybrand-400">📸 Upload Foto Produk Asli (Tersimpan Permanen & Dibaca AI)</label>
+                    ${p.productImage ? `<button type="button" onclick="App.clearProductImage()" class="text-[11px] text-rose-400 hover:underline font-semibold">✕ Hapus Foto</button>` : ''}
+                  </div>
+                  <input type="file" accept="image/*" onchange="App.handleProductImageUpload(this)" class="w-full p-2 rounded-xl bg-white dark:bg-navy-900 border border-slate-300 dark:border-navy-700" />
+                  ${p.productImage ? `
+                    <div class="flex items-center gap-3 p-2.5 rounded-xl bg-emerald-500/10 border border-emerald-500/30">
+                      <img src="${p.productImage}" alt="Preview Produk" class="w-16 h-16 object-cover rounded-lg border border-emerald-400/50 shrink-0" />
+                      <div class="text-[11px] space-y-0.5 min-w-0">
+                        <div class="font-bold text-emerald-600 dark:text-emerald-300 truncate">✓ Tersimpan Permanen: ${p.productImageName || 'Foto Produk Aktif'}</div>
+                        <div class="text-slate-600 dark:text-slate-300">${p.productVisualSummary || 'Foto produk siap digunakan dalam naskah dan render video.'}</div>
+                      </div>
+                    </div>
+                  ` : `<p class="text-[11px] text-slate-400">Pilih foto dari Galeri HP / Laptop. Foto otomatis dikompres, disimpan permanen di proyek, dan dikenali oleh AI.</p>`}
                 </div>
                 <div>
                   <label class="font-semibold block mb-1">Nama Produk</label>
