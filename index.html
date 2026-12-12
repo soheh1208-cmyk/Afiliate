@@ -543,7 +543,7 @@
     // Load persisted state from localStorage safely
     function loadPersistedState() {
       try {
-        const saved = localStorage.getItem('content_scale_ai_v2');
+        const saved = localStorage.getItem('content_scale_ai_v4');
         if (saved) {
           const parsed = JSON.parse(saved);
           if (parsed.user) Object.assign(State.user, parsed.user);
@@ -571,7 +571,7 @@
         } else {
           State.savedProjects.unshift(JSON.parse(JSON.stringify(State.project)));
         }
-        localStorage.setItem('content_scale_ai_v2', JSON.stringify({
+        localStorage.setItem('content_scale_ai_v4', JSON.stringify({
           user: State.user,
           project: State.project,
           savedProjects: State.savedProjects,
@@ -794,378 +794,6 @@ Berikan JSON valid dengan field: idea, title, hook, fullScript, presenterDialog,
           hook: `Tunggu dulu! 90% ${aud} masih melakukan kesalahan ini sebelum mengenal ${prod}!`,
           fullScript: `[0-${s1}s HOOK] Tunggu dulu! Buat kamu ${aud}, wajib lihat keunggulan ${prod} ini sebelum kehabisan!\n[${s1}-${s1+s2}s KEUNGGULAN UTAMA] ${State.project.productBenefits || `${prod} hadir sebagai solusi praktis di kategori ${p.theme}.`}\n[${s1+s2}-${s1+s2+s3}s BUKTI VISUAL] Lihat langsung tampilan asli ${prod} — praktis, terpercaya, dan cocok menemani aktivitas harianmu.\n[${dur-s4}-${dur}s CTA] Klik keranjang atau tautan sekarang untuk mendapatkan ${prod} dengan penawaran terbaik hari ini!`,
           presenterDialog: `Hai semuanya! Buat kamu ${aud}, kenalin nih ${prod}. ${State.project.productBenefits || ''} Praktis banget dan cocok buat kebutuhan sehari-hari. Yuk langsung klik tautan di bawah sekarang sebelum stok promonya habis ya!`,
-          visualDirection: 'Gunakan pencahayaan soft key light 45 derajat, close-up tekstur tetesan serum di pipi, transisi whip-pan cepat antar scene.',
-          musicStyle: 'Musik Promosi Upbeat Modern (118 BPM)',
-          transitionStyle: 'Smooth Zoom & Whip Pan',
-          cta: 'Klik Keranjang Kuning Sekarang — Dapatkan Harga Spesial Rp 129.000!',
-          captions: {
-            tiktok: 'Kulit kusam auto minggir! ✨ Rutinitas pagi cuma butuh 2 tetes Lumiere Vit-C Glow Serum. Ringan, cepat meresap & BPOM. Cek keranjang kuning sekarang! 🛒👇 #SkincareViral #SerumVitaminC #GlowUpIndonesia #RacunTikTok #AffiliateProduk',
-            instagram: 'Rahasia tampilan kulit sehat & bercahaya sepanjang hari ✨ Lumiere Vit-C Glow Serum diformulasikan dengan 10% Vitamin C + Niacinamide. Simpan postingan ini & klik link di bio untuk promo spesial! 💛 #SkincareIndonesia #PerawatanWajah #GlowingSkin #ReelsIndonesia',
-            facebook: 'Ingin kulit wajah tampak lebih cerah dan lembap tanpa rasa lengket? Lumiere Vit-C Glow Serum hadir sebagai solusi praktis perawatan harian Anda. Terdaftar BPOM dan nyaman digunakan sebelum sunscreen. Dapatkan penawaran terbaiknya hari ini!',
-            youtube: 'Rutinitas Pagi 30 Detik Untuk Kulit Cerah Bebas Kusam | Review & Demo Lumiere Vit-C Glow Serum\n\nDalam video singkat ini kita membahas cara mengatasi tampilan kulit kusam menggunakan serum Vitamin C 10% dan Niacinamide yang ringan. Dapatkan produk resmi melalui tautan terverifikasi.'
-          },
-          hashtags: ['#ContentScaleAI', '#SkincareIndonesia', '#SerumVitaminC', '#RacunShopee', '#TikTokAffiliate', '#TipsKecantikan', '#GlowUp2026']
-        },
-        scenes: [
-          {
-            id: 1, duration: 4,
-            narration: 'Stop skip video ini kalau wajahmu masih sering terlihat kusam meski sudah cuci muka!',
-            visual: 'Close-up presenter ekspresi kaget ramah menunjuk kamera dengan overlay teks hook besar',
-            character: 'Presenter Wanita Profesional',
-            location: 'Studio Modern Minimalis',
-            cameraMotion: 'Zoom In Cepat',
-            expression: 'Antusias & Ekspresif',
-            audioSfx: 'Whoosh Pop + Beat Masuk',
-            transition: 'Whip Pan Kiri',
-            bgColor1: '#08142C', bgColor2: '#0284C7',
-            bRollTag: 'Produk'
-          },
-          {
-            id: 2, duration: 9,
-            narration: 'Polusi dan sinar matahari bikin kulit tampak lelah. Kenalin Lumiere Vit-C Glow Serum dengan 10% Vitamin C dan Niacinamide.',
-            visual: 'Shot makro botol serum berputar dengan tetesan emas & grafik keunggulan bahan aktif',
-            character: 'Hands-on Produk',
-            location: 'Meja Studio Pencahayaan Emas',
-            cameraMotion: 'Orbit Pan Halus',
-            expression: 'Fokus Produk',
-            audioSfx: 'Sparkle Chime + Musik Promosi',
-            transition: 'Cross Dissolve',
-            bgColor1: '#0F224A', bgColor2: '#CA8A04',
-            bRollTag: 'Produk'
-          },
-          {
-            id: 3, duration: 10,
-            narration: 'Cukup 2 tetes setiap pagi sebelum sunscreen. Teksturnya ringan, cepat meresap, dan melembapkan seharian.',
-            visual: 'Demonstrasi pengaplikasian 2 tetes serum di kulit tangan & wajah dengan pencahayaan alami',
-            character: 'Presenter Casual',
-            location: 'Kamar Mandi Estetik Terang',
-            cameraMotion: 'Ken Burns Slow Zoom',
-            expression: 'Tersenyum Puas',
-            audioSfx: 'Soft Drop SFX',
-            transition: 'Slide Up',
-            bgColor1: '#17326B', bgColor2: '#38BDF8',
-            bRollTag: 'Kehidupan'
-          },
-          {
-            id: 4, duration: 7,
-            narration: 'Klik keranjang kuning sekarang mumpung harga spesial Rp 129.000 masih tersedia!',
-            visual: 'Tampilan kartu harga promo, badge BPOM resmi, dan panah animasi CTA menuju keranjang',
-            character: 'Presenter + Avatar Overlay',
-            location: 'Studio Brand Navy & Gold',
-            cameraMotion: 'Pulse Zoom CTA',
-            expression: 'Meyakinkan & Ramah',
-            audioSfx: 'Cash Register Ding + Outro',
-            transition: 'Fade Out',
-            bgColor1: '#040B1A', bgColor2: '#EAB308',
-            bRollTag: 'Bisnis'
-          }
-        ],
-        avatar: {
-          gender: 'female',
-          style: 'professional',
-          bg: 'studio-navy',
-          customPhoto: null,
-          consentChecked: true
-        },
-        voice: {
-          profile: 'Wanita dewasa — Ramah & Komersial',
-          rate: 1.05,
-          pitch: 1.05,
-          pauseMs: 350,
-          customAudioName: null,
-          audioRightsChecked: true
-        },
-        motionGraphics: {
-          animatedText: true,
-          keywordHighlight: true,
-          popupInfo: true,
-          infographicCounter: true,
-          lowerThird: true,
-          logoAnimation: true
-        },
-        subtitleConfig: {
-          font: 'Inter',
-          color: '#FACC15',
-          bgOpacity: 0.75,
-          position: 'bottom',
-          karaokeHighlight: true
-        },
-        musicConfig: {
-          genre: 'promosi',
-          volume: 0.35,
-          license: 'Commercial Royalty-Free (TikTok, IG, FB, YT Safe)'
-        }
-      },
-      savedProjects: [],
-      versions: [],
-      mediaLibrary: [
-        { id: 'med_1', folder: 'Foto Produk', name: 'Botol_Serum_Studio_HD.png', type: 'image', meta: '1080x1920 • Generated AI' },
-        { id: 'med_2', folder: 'Video Mentah', name: 'B_Roll_Skincare_Texture.mp4', type: 'video', meta: '00:08 • 60FPS' },
-        { id: 'med_3', folder: 'Audio & VO', name: 'VO_Naskah_Utama_ID.wav', type: 'audio', meta: '00:30 • 48kHz' },
-        { id: 'med_4', folder: 'Hasil Render', name: 'Kampanye_Serum_Glow_v1.mp4', type: 'video', meta: '1080p • Siap Upload' }
-      ],
-      scheduleItems: [
-        { id: 'sch_1', date: '2026-12-13', platform: 'TikTok', title: 'Hook 3 Detik Serum Glow', status: 'Siap Publikasi' },
-        { id: 'sch_2', date: '2026-12-14', platform: 'Instagram Reels', title: 'Edukasi Vitamin C & Niacinamide', status: 'Draft' },
-        { id: 'sch_3', date: '2026-12-15', platform: 'YouTube Shorts', title: 'Unboxing & Demo Tekstur', status: 'Sudah Dipublikasikan' },
-        { id: 'sch_4', date: '2026-12-16', platform: 'Facebook Reels', title: 'Testimoni Real Pengguna', status: 'Draft' }
-      ]
-    };
-
-    // Load persisted state from localStorage safely
-    function loadPersistedState() {
-      try {
-        const saved = localStorage.getItem('content_scale_ai_v2');
-        if (saved) {
-          const parsed = JSON.parse(saved);
-          if (parsed.user) Object.assign(State.user, parsed.user);
-          if (parsed.project) Object.assign(State.project, parsed.project);
-          if (Array.isArray(parsed.savedProjects)) State.savedProjects = parsed.savedProjects;
-          if (Array.isArray(parsed.versions)) State.versions = parsed.versions;
-          if (Array.isArray(parsed.mediaLibrary)) State.mediaLibrary = parsed.mediaLibrary;
-          if (Array.isArray(parsed.scheduleItems)) State.scheduleItems = parsed.scheduleItems;
-        }
-        App.syncMediaFromState();
-        if (State.savedProjects.length === 0) {
-          State.savedProjects.push(JSON.parse(JSON.stringify(State.project)));
-        }
-      } catch (e) {
-        console.warn('Inisialisasi penyimpanan lokal baru:', e);
-      }
-    }
-
-    function persistState() {
-      try {
-        State.project.updatedAt = new Date().toLocaleString('id-ID');
-        const idx = State.savedProjects.findIndex(p => p.id === State.project.id);
-        if (idx >= 0) {
-          State.savedProjects[idx] = JSON.parse(JSON.stringify(State.project));
-        } else {
-          State.savedProjects.unshift(JSON.parse(JSON.stringify(State.project)));
-        }
-        localStorage.setItem('content_scale_ai_v2', JSON.stringify({
-          user: State.user,
-          project: State.project,
-          savedProjects: State.savedProjects,
-          versions: State.versions,
-          mediaLibrary: State.mediaLibrary,
-          scheduleItems: State.scheduleItems
-        }));
-      } catch (e) {
-        console.warn('Auto-save skipped (kuota browser):', e);
-      }
-    }
-
-    /**
-     * ============================================================================
-     * UI CONTROLLER & NOTIFICATIONS
-     * ============================================================================
-     */
-    const UI = {
-      toast(message, type = 'info') {
-        const container = document.getElementById('toastContainer');
-        const colors = {
-          info: 'bg-navy-900 border-skybrand-400 text-white',
-          success: 'bg-emerald-950 border-emerald-400 text-emerald-100',
-          warning: 'bg-amber-950 border-goldbrand-400 text-amber-100',
-          error: 'bg-rose-950 border-rose-400 text-rose-100'
-        };
-        const el = document.createElement('div');
-        el.className = `pointer-events-auto p-3 rounded-xl border shadow-xl text-xs font-medium flex items-center justify-between gap-2 transition-all duration-300 ${colors[type] || colors.info}`;
-        el.innerHTML = `<span>${message}</span><button onclick="this.parentElement.remove()" class="opacity-70 hover:opacity-100 font-bold">✕</button>`;
-        container.appendChild(el);
-        setTimeout(() => { if (el.parentElement) el.remove(); }, 4200);
-      },
-
-      renderSidebar() {
-        const container = document.getElementById('sidebarMenuContainer');
-        container.innerHTML = MENUS.map(m => {
-          const active = State.activeTab === m.id;
-          return `
-            <button onclick="UI.switchTab('${m.id}')" class="w-full flex items-center justify-between px-2.5 py-2 rounded-xl transition text-left ${
-              active
-                ? 'bg-gradient-to-r from-navy-800 to-skybrand-600 text-white font-bold shadow-sm border border-skybrand-400/40'
-                : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-navy-800/80'
-            }">
-              <span class="flex items-center gap-2 truncate">
-                <span class="text-[10px] font-mono opacity-60 w-4">${String(m.num).padStart(2, '0')}</span>
-                <span>${m.icon}</span>
-                <span class="truncate">${m.label}</span>
-              </span>
-              <span class="text-[9px] px-1.5 py-0.5 rounded-md ${
-                active ? 'bg-goldbrand-400 text-navy-950 font-extrabold' : 'bg-slate-200/80 dark:bg-navy-800 text-slate-500 dark:text-slate-400'
-              }">${m.badge}</span>
-            </button>
-          `;
-        }).join('');
-      },
-
-      switchTab(tabId) {
-        State.activeTab = tabId;
-        this.renderSidebar();
-        this.renderActiveView();
-        this.toggleSidebar(false);
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-      },
-
-      toggleSidebar(force) {
-        const sidebar = document.getElementById('leftSidebar');
-        const backdrop = document.getElementById('sidebarBackdrop');
-        const isOpen = typeof force === 'boolean' ? force : sidebar.classList.contains('-translate-x-full');
-        if (isOpen) {
-          sidebar.classList.remove('-translate-x-full');
-          backdrop.classList.remove('hidden');
-        } else {
-          sidebar.classList.add('-translate-x-full');
-          backdrop.classList.add('hidden');
-        }
-      },
-
-      toggleTheme() {
-        const html = document.documentElement;
-        if (html.classList.contains('dark')) {
-          html.classList.remove('dark');
-          State.theme = 'light';
-          document.getElementById('themeIcon').textContent = '🌙';
-        } else {
-          html.classList.add('dark');
-          State.theme = 'dark';
-          document.getElementById('themeIcon').textContent = '☀️';
-        }
-      },
-
-      toggleAuthModal(show) {
-        const modal = document.getElementById('authModal');
-        if (show) {
-          document.getElementById('authNameInput').value = State.user.name;
-          document.getElementById('authEmailInput').value = State.user.email;
-          document.getElementById('authPlanSelect').value = State.user.plan;
-          modal.classList.remove('hidden');
-        } else {
-          modal.classList.add('hidden');
-        }
-      },
-
-      toggleExportModal(show) {
-        const modal = document.getElementById('exportModal');
-        if (show) {
-          document.getElementById('exportProgressBox').classList.add('hidden');
-          document.getElementById('exportResultBox').classList.add('hidden');
-          modal.classList.remove('hidden');
-        } else {
-          modal.classList.add('hidden');
-        }
-      },
-
-      updateHeaderInfo() {
-        const limit = PLAN_LIMITS[State.user.plan] || PLAN_LIMITS.creator;
-        document.getElementById('headerQuotaBadge').textContent = `∞ UNLIMITED (${State.user.rendersToday} Render)`;
-        document.getElementById('headerPlanLabel').textContent = 'UNLIMITED';
-        document.getElementById('userAvatarInitial').textContent = (State.user.name || 'CS').slice(0, 2).toUpperCase();
-        document.getElementById('activeProjectTitleInput').value = State.project.title;
-      },
-
-      renderPipelineBadges(activeIdx = -1) {
-        const el = document.getElementById('pipelineStepsBadges');
-        el.innerHTML = PIPELINE_STEPS.map((step, i) => {
-          let cls = 'bg-slate-200/70 dark:bg-navy-800 text-slate-500 dark:text-slate-400';
-          if (i < activeIdx) cls = 'bg-emerald-500/20 text-emerald-600 dark:text-emerald-300 border border-emerald-500/30';
-          else if (i === activeIdx) cls = 'bg-skybrand-500 text-white font-bold animate-pulse';
-          return `<span class="px-2 py-0.5 rounded-md whitespace-nowrap ${cls}">${i + 1}. ${step}</span>`;
-        }).join('');
-      },
-
-      renderActiveView() {
-        const main = document.getElementById('mainWorkspace');
-        const renderers = {
-          'dashboard': Views.dashboard,
-          'content-gen': Views.contentGenerator,
-          'affiliate': Views.affiliateVideo,
-          'script': Views.scriptWriter,
-          'storyboard': Views.storyboard,
-          'photo': Views.photoGenerator,
-          'video': Views.videoGenerator,
-          'avatar': Views.avatarPresenter,
-          'voice': Views.voiceOver,
-          'auto-editor': Views.autoVideoEditor,
-          'motion': Views.motionGraphics,
-          'broll': Views.bRollGenerator,
-          'subtitle': Views.subtitleGenerator,
-          'music': Views.musicSfx,
-          'caption': Views.captionHashtag,
-          'planner': Views.socialPlanner,
-          'projects': Views.myProjects,
-          'library': Views.mediaLibrary,
-          'settings': Views.settingsAndBlueprint
-        };
-        const fn = renderers[State.activeTab] || Views.dashboard;
-        main.innerHTML = fn();
-        if (State.activeTab === 'photo') PhotoEngine.drawPreview();
-        if (State.activeTab === 'auto-editor') AutoEditorEngine.renderSegments();
-      }
-    };
-
-    /**
-     * ============================================================================
-     * AI GENERATION ADAPTER (Real Gemini API + Smart Indonesian Factory Fallback)
-     * ============================================================================
-     */
-    const AIAdapter = {
-      async generateContentPackage(params) {
-        const apiKey = (State.user.geminiApiKey || '').trim();
-        if (apiKey) {
-          try {
-            const prompt = `Bertindaklah sebagai Sutradara Video AI & Copywriter Indonesia profesional. Buat paket konten video lengkap untuk:
-Ide/Nama: ${params.idea}
-Tema: ${params.theme}
-Produk: ${params.product}
-Analisis Visual Foto Produk: ${State.project.productVisualSummary || 'Belum ada foto produk diunggah'}
-Target Penonton: ${params.audience}
-Platform: ${params.platform}
-Durasi: ${params.duration} detik
-Gaya Bahasa: ${params.tone}
-Tujuan: ${params.goal}
-Berikan JSON valid dengan field: idea, title, hook, fullScript, presenterDialog, visualDirection, musicStyle, transitionStyle, cta, captionTiktok, captionIg, captionFb, youtubeDesc, hashtags (array), scenes (array 4 object dengan duration, narration, visual, character, location, cameraMotion, expression, audioSfx, transition).`;
-
-            const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`, {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({
-                contents: [{ parts: [{ text: prompt }] }],
-                generationConfig: { responseMimeType: 'application/json' }
-              })
-            });
-            const data = await res.json();
-            const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
-            if (rawText) {
-              const parsed = JSON.parse(rawText);
-              return this.applyGeneratedData(params, parsed, 'Gemini 3 Flash API');
-            }
-          } catch (err) {
-            UI.toast('Koneksi API eksternal dialihkan ke Engine Lokal Cerdas.', 'warning');
-          }
-        }
-        return this.generateDeterministicIndonesian(params);
-      },
-
-      generateDeterministicIndonesian(p) {
-        const prod = p.product || p.idea || 'Produk Unggulan';
-        const aud = p.audience || 'Kreator & Pembeli Cerdas';
-        const visualNote = State.project.productVisualSummary
-          ? ` Menampilkan foto produk asli (${State.project.productVisualSummary})`
-          : '';
-        const dur = Number(p.duration) || 30;
-        const s1 = Math.max(3, Math.round(dur * 0.15));
-        const s2 = Math.max(5, Math.round(dur * 0.35));
-        const s3 = Math.max(5, Math.round(dur * 0.30));
-        const s4 = Math.max(4, dur - (s1 + s2 + s3));
-
-        const generated = {
-          idea: `Strategi konten ${p.theme || 'Digital'} untuk memperkenalkan ${prod} kepada ${aud} dengan gaya ${p.tone || 'Profesional'}.`,
-          title: `Jangan Lewatkan! Cara Praktis ${prod} Membantu ${aud}`,
-          hook: `Tunggu dulu! 90% ${aud} masih melakukan kesalahan ini sebelum mengenal ${prod}!`,
-          fullScript: `[0-${s1}s HOOK] Tunggu dulu! 90% ${aud} masih sering melewatkan solusi praktis ini.\n[${s1}-${s1+s2}s ISI & EDUKASI] Dengan pendekatan ${p.theme}, ${prod} dirancang khusus agar hasil lebih cepat, rapi, dan terukur tanpa ribet.\n[${s1+s2}-${s1+s2+s3}s DEMONSTRASI] Lihat perbedaannya secara langsung — fitur utamanya bekerja otomatis sesuai kebutuhan ${aud}.\n[${dur-s4}-${dur}s CTA] Klik tautan sekarang untuk mulai mencoba ${prod} hari ini!`,
-          presenterDialog: `Halo teman-teman! Kalau kamu termasuk ${aud} yang ingin hasil maksimal tanpa buang waktu, wajib kenalan sama ${prod}. Gaya kerjanya praktis banget, cocok buat kebutuhan ${p.platform}. Yuk cek detail lengkapnya sekarang sebelum kuota promo habis!`,
           visualDirection: `Rasio ${State.project.aspectRatio}, pencahayaan kontras Navy & Gold studio, teks hook tebal di 3 detik awal.${visualNote}`,
           musicStyle: `Musik ${p.tone.includes('Santai') ? 'Santai Lo-Fi' : 'Promosi Energetic'} (115 BPM)`,
           transitionStyle: 'Whip Pan & Smooth Scale',
@@ -2232,7 +1860,7 @@ Berikan JSON valid dengan field: idea, title, hook, fullScript, presenterDialog,
           State.project.productImage = dataUrl;
           State.project.productImageName = file.name;
 
-          // 1. Check if filename is meaningful (ignore generic camera/WA/screenshot names like IMG_2026 or image_b4a4)
+          // 1. Cek nama file (abaikan nama generik kamera/WA/screenshot seperti IMG_2026, WhatsApp Image, image_b4a4)
           const rawBase = file.name.replace(/\.[^/.]+$/, '').replace(/[_-]+/g, ' ').replace(/\s+/g, ' ').trim();
           const isGenericFilename = /^(img|image|dsc|pxl|whatsapp|screenshot|foto|photo|cam|pic)[\s0-9a-f-]*$/i.test(rawBase) || rawBase.length < 3;
           let detectedName = !isGenericFilename ? rawBase.replace(/\b\w/g, c => c.toUpperCase()) : '';
@@ -2241,7 +1869,7 @@ Berikan JSON valid dengan field: idea, title, hook, fullScript, presenterDialog,
           let detectedBenefits = 'Kualitas terpercaya, praktis digunakan sehari-hari, kemasan higienis & siap kirim.';
           let visualSummary = `Foto produk asli (${orientDesc} ${width}x${height}px) dengan pencahayaan ${toneDesc}.`;
 
-          // 2. Try Browser Native Shape/TextDetector OCR if available
+          // 2. Coba baca teks pada kemasan lewat Browser TextDetector API jika tersedia
           if (!detectedName && 'TextDetector' in window) {
             try {
               const detector = new window.TextDetector();
@@ -2251,7 +1879,7 @@ Berikan JSON valid dengan field: idea, title, hook, fullScript, presenterDialog,
             } catch (_) {}
           }
 
-          // 3. Multimodal Gemini Vision Recognition (when Gemini API Key is set)
+          // 3. Pengenalan Visual AI (Gemini Vision jika API Key diisi)
           const apiKey = (State.user.geminiApiKey || '').trim();
           if (apiKey) {
             try {
@@ -2282,26 +1910,30 @@ Berikan JSON valid dengan field: idea, title, hook, fullScript, presenterDialog,
             } catch (_) {}
           }
 
-          // 4. Ask user to confirm/enter product name if offline & filename was generic (e.g., IMG_001.jpg)
+          // 4. Jika tanpa API Key & nama file generik, minta konfirmasi nama produk 1 kali agar langsung sinkron
           if (!detectedName) {
-            const customPromptName = window.prompt('Foto produk berhasil dimuat! Ketik Nama Produk pada foto ini agar seluruh naskah & video langsung sesuai:', '');
+            const customPromptName = window.prompt('Foto produk berhasil dimuat! Ketik Nama Produk pada foto ini agar seluruh naskah, target penonton & video langsung sesuai:', '');
             detectedName = (customPromptName && customPromptName.trim()) ? customPromptName.trim() : 'Produk Unggulan Baru';
           }
 
-          // Smart keyword adaptation so beverage/food/fashion/etc. never use skincare text
+          // 5. Adaptasi otomatis kategori & keunggulan (minuman, makanan, fashion, elektronik, dll) agar tidak nyasar ke skincare
           const lowerName = detectedName.toLowerCase();
-          if (/larutan|minuman|teh|kopi|susu|jus|air|cap kaki|botol|kaleng/i.test(lowerName)) {
+          if (/larutan|minuman|teh|kopi|susu|jus|air|cap kaki|botol|kaleng|penyegar/i.test(lowerName)) {
             detectedCategory = 'Minuman & Penyegar';
             detectedAudience = 'Masyarakat aktif yang butuh kesegaran praktis setiap hari';
-            detectedBenefits = 'Menyegarkan tenggorokan, kemasan kaleng/botol praktis dibawa ke mana saja, terdaftar resmi BPOM & Halal.';
-          } else if (/makanan|snack|keripik|sambal|roti|coklat|kue|bumbu/i.test(lowerName)) {
+            detectedBenefits = 'Menyegarkan tenggorokan, kemasan praktis dibawa ke mana saja, terdaftar resmi BPOM & Halal.';
+          } else if (/makanan|snack|keripik|sambal|roti|coklat|kue|bumbu|mie/i.test(lowerName)) {
             detectedCategory = 'Makanan & Kuliner';
             detectedAudience = 'Pecinta kuliner & keluarga di rumah';
             detectedBenefits = 'Rasa nikmat autentik, kemasan higienis tahan lama, cocok untuk camilan maupun teman makan.';
-          } else if (/baju|kaos|kemeja|hijab|sepatu|tas|celana|jaket/i.test(lowerName)) {
+          } else if (/baju|kaos|kemeja|hijab|sepatu|tas|celana|jaket|gamis/i.test(lowerName)) {
             detectedCategory = 'Fashion & Gaya Hidup';
             detectedAudience = 'Pria & wanita yang mengutamakan tampilan rapi dan nyaman';
             detectedBenefits = 'Bahan adem nyaman dipakai seharian, jahitan rapi, mudah dipadukan untuk berbagai acara.';
+          } else if (/hp|charger|headset|earphone|lampu|kipas|elektronik|gadget/i.test(lowerName)) {
+            detectedCategory = 'Elektronik & Gadget';
+            detectedAudience = 'Pengguna gadget & pekerja modern yang butuh perangkat praktis';
+            detectedBenefits = 'Performa stabil, hemat daya, desain ringkas, garansi resmi terpercaya.';
           }
 
           State.project.productName = detectedName;
@@ -2312,7 +1944,7 @@ Berikan JSON valid dengan field: idea, title, hook, fullScript, presenterDialog,
           State.project.productDesc = `${detectedName} — ${visualSummary}`;
           State.project.title = `Promosi ${detectedName}`;
 
-          // 5. Immediately regenerate script, storyboard scenes & social captions to match the new product!
+          // 6. Regenerate langsung naskah, storyboard, subtitle & caption sesuai produk baru!
           await AIAdapter.generateContentPackage({
             idea: `Video Promosi & Affiliate: ${detectedName}`,
             theme: detectedCategory,
@@ -2336,7 +1968,7 @@ Berikan JSON valid dengan field: idea, title, hook, fullScript, presenterDialog,
           StudioEngine.drawCurrentFrame();
           UI.updateHeaderInfo();
           UI.renderActiveView();
-          UI.toast(`Produk "${detectedName}" dikenali! Naskah, Storyboard & Video otomatis diperbarui.`, 'success');
+          UI.toast(`Produk "${detectedName}" aktif! Seluruh naskah & video otomatis disesuaikan.`, 'success');
         } catch (err) {
           UI.toast('Gagal membaca foto produk. Pastikan format JPG/PNG/WebP valid.', 'error');
         }
@@ -2492,6 +2124,19 @@ Berikan JSON valid dengan field: idea, title, hook, fullScript, presenterDialog,
                 <button onclick="Views.submitContentGen()" class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-skybrand-500 to-navy-700 text-white font-bold text-xs shadow-lg">✨ Generate 15 Paket Konten</button>
               </div>
 
+              <div class="mb-3 p-3 rounded-xl bg-slate-50 dark:bg-navy-800/80 border border-dashed border-skybrand-400 flex flex-wrap items-center justify-between gap-2 text-xs">
+                <div class="flex items-center gap-2.5">
+                  ${p.productImage ? `<img src="${p.productImage}" class="w-10 h-10 rounded-lg object-cover border border-emerald-400" />` : `<span class="text-xl">📸</span>`}
+                  <div>
+                    <div class="font-bold text-skybrand-600 dark:text-skybrand-400">${p.productImage ? `Foto Produk Aktif: ${p.productName}` : 'Upload Foto Produk Langsung di Sini'}</div>
+                    <div class="text-[11px] text-slate-400">Otomatis mengganti nama produk, target penonton, naskah & video sesuai foto.</div>
+                  </div>
+                </div>
+                <label class="px-3 py-2 rounded-xl bg-skybrand-500 hover:bg-skybrand-400 text-white font-bold cursor-pointer">
+                  📁 Pilih Foto Produk
+                  <input type="file" accept="image/*" onchange="App.handleProductImageUpload(this)" class="hidden" />
+                </label>
+              </div>
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
                 <div>
                   <label class="font-semibold block mb-1">Nama / Ide Konten</label>
@@ -3408,7 +3053,7 @@ app.post('/api/v1/factory/produce', async (req, res) => {
                 <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-navy-800/80 border border-slate-200 dark:border-navy-700 space-y-2">
                   <div class="font-bold">Privasi & Penghapusan Data Pengguna</div>
                   <p class="text-[11px] text-slate-400">Semua proyek tersimpan terisolasi di sesi pengguna Anda dan dapat dihapus kapan saja.</p>
-                  <button onclick="localStorage.removeItem('content_scale_ai_v2'); location.reload();" class="px-3 py-2 rounded-lg bg-rose-600 text-white font-bold">🗑️ Hapus Semua Data Lokal & Reset</button>
+                  <button onclick="localStorage.removeItem('content_scale_ai_v4'); location.reload();" class="px-3 py-2 rounded-lg bg-rose-600 text-white font-bold">🗑️ Hapus Semua Data Lokal & Reset</button>
                 </div>
               </div>
 
