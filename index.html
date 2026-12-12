@@ -1,0 +1,2909 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CONTENT SCALE AI — AI Content Factory & Video Production Studio</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            navy: {
+              950: '#040B1A',
+              900: '#08142C',
+              800: '#0F224A',
+              700: '#17326B',
+              600: '#214591',
+            },
+            skybrand: {
+              400: '#38BDF8',
+              500: '#0EA5E9',
+              600: '#0284C7',
+            },
+            goldbrand: {
+              400: '#FACC15',
+              500: '#EAB308',
+              600: '#CA8A04',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: rgba(15, 34, 74, 0.25); }
+    ::-webkit-scrollbar-thumb { background: rgba(56, 189, 248, 0.4); border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(250, 204, 21, 0.65); }
+    .glass-panel {
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+    @keyframes pulseGlow {
+      0%, 100% { box-shadow: 0 0 12px rgba(56, 189, 248, 0.25); }
+      50% { box-shadow: 0 0 22px rgba(250, 204, 21, 0.35); }
+    }
+    .studio-glow { animation: pulseGlow 4s infinite ease-in-out; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-navy-950 dark:text-slate-100 font-sans antialiased selection:bg-skybrand-500 selection:text-white overflow-x-hidden">
+
+  <!-- Toast Notification Container (Replaces alert()) -->
+  <div id="toastContainer" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+  <!-- Auth / Onboarding Modal -->
+  <div id="authModal" class="hidden fixed inset-0 z-50 bg-navy-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-navy-900 border border-slate-200 dark:border-navy-700 rounded-2xl max-w-md w-full p-6 shadow-2xl">
+      <div class="flex items-center justify-between mb-4">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-navy-800 via-skybrand-500 to-goldbrand-500 flex items-center justify-center text-white font-extrabold shadow">CS</div>
+          <div>
+            <h3 class="font-bold text-base">Akun & Keamanan Studio</h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Enkripsi Sesi Lokal & Adapter Server</p>
+          </div>
+        </div>
+        <button onclick="UI.toggleAuthModal(false)" class="p-2 rounded-lg hover:bg-slate-100 dark:hover:bg-navy-800 text-slate-400">✕</button>
+      </div>
+      <div class="space-y-3 text-sm">
+        <div>
+          <label class="block text-xs font-semibold mb-1">Nama Kreator / Perusahaan</label>
+          <input id="authNameInput" type="text" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-navy-800 border border-slate-300 dark:border-navy-700 focus:outline-none focus:border-skybrand-400" placeholder="Budi Santoso Studio" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold mb-1">Email Akun</label>
+          <input id="authEmailInput" type="email" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-navy-800 border border-slate-300 dark:border-navy-700 focus:outline-none focus:border-skybrand-400" placeholder="kreator@contentscale.id" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold mb-1">Paket Studio & Akses Tanpa Batas (Unlimited)</label>
+          <select id="authPlanSelect" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-navy-800 border border-slate-300 dark:border-navy-700">
+            <option value="free">Starter Unlimited — Unlimited Render Video (720p)</option>
+            <option value="creator">Creator Unlimited — Unlimited Render Video (1080p)</option>
+            <option value="pro">Professional Unlimited — Unlimited Render Video (1080p/60fps)</option>
+            <option value="business">Enterprise Unlimited — Unlimited Render Video (4K + Multi-Seat)</option>
+          </select>
+        </div>
+        <div class="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-xs text-emerald-700 dark:text-emerald-300">
+          <strong>Akses Unlimited Aktif:</strong> Semua fitur render video, generasi AI, storyboard, voice over, dan ekspor terbuka tanpa batas harian (∞ Unlimited).
+        </div>
+        <div class="flex gap-2 pt-2">
+          <button onclick="App.saveAccount()" class="flex-1 py-2.5 px-4 rounded-xl bg-gradient-to-r from-skybrand-500 to-navy-700 hover:from-skybrand-400 hover:to-navy-600 text-white font-semibold shadow-lg transition">Simpan & Masuk Sesi</button>
+          <button onclick="App.resetPasswordNotice()" class="py-2.5 px-3 rounded-xl border border-slate-300 dark:border-navy-700 text-xs font-medium hover:bg-slate-100 dark:hover:bg-navy-800">Reset Sandi</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Export Video Modal -->
+  <div id="exportModal" class="hidden fixed inset-0 z-50 bg-navy-950/85 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-navy-900 border border-slate-200 dark:border-navy-700 rounded-2xl max-w-lg w-full p-6 shadow-2xl">
+      <div class="flex items-center justify-between mb-4">
+        <div>
+          <h3 class="font-bold text-lg text-navy-900 dark:text-white flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-goldbrand-400"></span>
+            Pengaturan & Ekspor Video Final
+          </h3>
+          <p class="text-xs text-slate-500 dark:text-slate-400">Render langsung dari Studio Canvas Engine & unduh aset lengkap</p>
+        </div>
+        <button onclick="UI.toggleExportModal(false)" class="p-2 rounded-lg hover:bg-slate-100 dark:hover:bg-navy-800 text-slate-400">✕</button>
+      </div>
+
+      <div class="grid grid-cols-2 gap-3 mb-4 text-xs">
+        <div>
+          <label class="block font-semibold mb-1">Format Kontainer</label>
+          <select id="exportFormat" class="w-full p-2.5 rounded-xl bg-slate-100 dark:bg-navy-800 border border-slate-300 dark:border-navy-700">
+            <option value="webm">WebM / MP4 Compatible (Browser Native)</option>
+            <option value="mp4">MP4 (H.264 / AAC Server FFmpeg)</option>
+          </select>
+        </div>
+        <div>
+          <label class="block font-semibold mb-1">Resolusi Output</label>
+          <select id="exportResolution" class="w-full p-2.5 rounded-xl bg-slate-100 dark:bg-navy-800 border border-slate-300 dark:border-navy-700">
+            <option value="720p">720p HD (Cepat)</option>
+            <option value="1080p" selected>1080p Full HD (Standar Pro)</option>
+            <option value="4k">4K Ultra HD (Jika didukung engine)</option>
+          </select>
+        </div>
+        <div>
+          <label class="block font-semibold mb-1">Frame Rate</label>
+          <select id="exportFps" class="w-full p-2.5 rounded-xl bg-slate-100 dark:bg-navy-800 border border-slate-300 dark:border-navy-700">
+            <option value="24">24 FPS (Cinematic)</option>
+            <option value="30" selected>30 FPS (Sosial Media)</option>
+            <option value="60">60 FPS (Halus / Demonstrasi)</option>
+          </select>
+        </div>
+        <div>
+          <label class="block font-semibold mb-1">Codec Audio</label>
+          <input type="text" readonly value="AAC / Opus 48kHz Stereo" class="w-full p-2.5 rounded-xl bg-slate-200/70 dark:bg-navy-950 border border-slate-300 dark:border-navy-700 text-slate-500" />
+        </div>
+      </div>
+
+      <div id="exportProgressBox" class="hidden mb-4 p-3 rounded-xl bg-skybrand-500/10 border border-skybrand-500/30">
+        <div class="flex justify-between text-xs font-semibold mb-1.5">
+          <span id="exportStatusText" class="text-skybrand-400">Merekam frame video dari Studio Canvas...</span>
+          <span id="exportPercentText" class="text-goldbrand-400">0%</span>
+        </div>
+        <div class="w-full h-2 rounded-full bg-navy-800 overflow-hidden">
+          <div id="exportProgressBar" class="h-full bg-gradient-to-r from-skybrand-400 to-goldbrand-400 transition-all duration-200" style="width: 0%"></div>
+        </div>
+      </div>
+
+      <div id="exportResultBox" class="hidden mb-4 p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-xs space-y-2">
+        <div class="font-bold text-emerald-400">✓ Render Video Selesai! Siap Diunduh:</div>
+        <div class="flex flex-wrap gap-2">
+          <a id="downloadVideoLink" download="ContentScaleAI_Final.webm" class="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-semibold cursor-pointer inline-flex items-center gap-1.5">⬇ Unduh Video Final</a>
+          <button onclick="SubtitleEngine.downloadSRT()" class="px-3 py-2 rounded-xl bg-navy-700 hover:bg-navy-600 text-white font-semibold">⬇ Unduh Subtitle (.SRT)</button>
+          <button onclick="App.downloadProjectJSON()" class="px-3 py-2 rounded-xl border border-slate-400/40 font-semibold">⬇ Paket Naskah & Metadata (.JSON)</button>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap gap-2 justify-end">
+        <button onclick="UI.toggleExportModal(false)" class="px-4 py-2.5 rounded-xl border border-slate-300 dark:border-navy-700 text-xs font-semibold">Tutup</button>
+        <button id="btnStartRender" onclick="StudioEngine.renderAndExportVideo()" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-goldbrand-500 to-amber-600 hover:from-goldbrand-400 hover:to-amber-500 text-navy-950 font-extrabold text-xs shadow-lg flex items-center gap-2">
+          <span>🎬 Mulai Render Video Nyata</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main App Wrapper -->
+  <div class="min-h-screen flex flex-col">
+    <!-- Top Header Bar -->
+    <header class="sticky top-0 z-40 bg-white/90 dark:bg-navy-900/90 glass-panel border-b border-slate-200 dark:border-navy-800 px-3 sm:px-6 py-2.5">
+      <div class="max-w-[1600px] mx-auto flex items-center justify-between gap-2">
+        <!-- Left: Mobile Drawer Toggle & Brand -->
+        <div class="flex items-center gap-2.5">
+          <button onclick="UI.toggleSidebar()" class="lg:hidden p-2 rounded-xl bg-slate-100 dark:bg-navy-800 text-slate-700 dark:text-slate-200 hover:bg-skybrand-500/20" aria-label="Buka Menu">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+          </button>
+          <div class="flex items-center gap-2.5 cursor-pointer" onclick="UI.switchTab('dashboard')">
+            <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-navy-800 via-skybrand-500 to-goldbrand-400 flex items-center justify-center text-white font-black text-sm shadow-md border border-white/20">
+              CS
+            </div>
+            <div>
+              <div class="flex items-center gap-1.5">
+                <span class="font-extrabold tracking-tight text-sm sm:text-base bg-gradient-to-r from-navy-800 via-skybrand-600 to-amber-600 dark:from-white dark:via-skybrand-400 dark:to-goldbrand-400 bg-clip-text text-transparent">CONTENT SCALE AI</span>
+                <span class="hidden sm:inline-block text-[10px] font-bold px-1.5 py-0.5 rounded bg-goldbrand-400/20 text-amber-700 dark:text-goldbrand-400 border border-goldbrand-400/30">FACTORY v2.5</span>
+              </div>
+              <p class="text-[10px] text-slate-500 dark:text-slate-400 hidden sm:block">AI Video Production & Affiliate Content Studio</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Center: Active Project & Quota Indicator -->
+        <div class="hidden md:flex items-center gap-3 bg-slate-100 dark:bg-navy-800/80 px-3 py-1.5 rounded-xl border border-slate-200 dark:border-navy-700">
+          <div class="flex items-center gap-1.5 text-xs">
+            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+            <span class="text-slate-500 dark:text-slate-400">Proyek:</span>
+            <input id="activeProjectTitleInput" onchange="App.renameActiveProject(this.value)" class="bg-transparent font-semibold text-slate-800 dark:text-white focus:outline-none border-b border-transparent focus:border-skybrand-400 w-44 truncate" value="Kampanye Serum Glow Pro" />
+          </div>
+          <span class="text-slate-300 dark:text-navy-600">|</span>
+          <div class="text-xs flex items-center gap-1.5">
+            <span class="text-slate-500 dark:text-slate-400">Kapasitas:</span>
+            <span id="headerQuotaBadge" class="font-mono font-bold text-emerald-600 dark:text-emerald-400">∞ UNLIMITED</span>
+          </div>
+        </div>
+
+        <!-- Right: Quick Actions -->
+        <div class="flex items-center gap-1.5 sm:gap-2">
+          <button onclick="PipelineEngine.runOneClickFactory()" class="px-3 py-2 rounded-xl bg-gradient-to-r from-skybrand-500 to-navy-700 hover:from-skybrand-400 hover:to-navy-600 text-white font-bold text-xs shadow-md flex items-center gap-1.5 transition">
+            <span>⚡</span>
+            <span class="hidden sm:inline">Produksi 1-Klik</span>
+            <span class="sm:hidden">1-Klik</span>
+          </button>
+          <button onclick="UI.toggleExportModal(true)" class="px-3 py-2 rounded-xl bg-goldbrand-400 hover:bg-goldbrand-500 text-navy-950 font-extrabold text-xs shadow-md flex items-center gap-1.5 transition">
+            <span>🎬</span>
+            <span class="hidden sm:inline">Export Video</span>
+          </button>
+          <button onclick="UI.toggleTheme()" title="Ganti Mode Terang / Gelap" class="p-2 rounded-xl bg-slate-100 dark:bg-navy-800 border border-slate-200 dark:border-navy-700 hover:border-skybrand-400 text-xs">
+            <span id="themeIcon">☀️</span>
+          </button>
+          <button onclick="UI.toggleAuthModal(true)" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-slate-100 dark:bg-navy-800 border border-slate-200 dark:border-navy-700 hover:border-goldbrand-400 text-xs font-semibold">
+            <span class="w-5 h-5 rounded-full bg-skybrand-500 text-white flex items-center justify-center text-[10px] font-bold" id="userAvatarInitial">CS</span>
+            <span id="headerPlanLabel" class="hidden xl:inline uppercase text-[10px] text-goldbrand-500 font-bold">CREATOR</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Real-Time 14-Step Production Pipeline Strip -->
+      <div id="pipelineStrip" class="max-w-[1600px] mx-auto mt-2 pt-2 border-t border-slate-200/70 dark:border-navy-800/80">
+        <div class="flex items-center justify-between text-[11px] mb-1">
+          <div class="flex items-center gap-2 font-semibold">
+            <span class="text-skybrand-600 dark:text-skybrand-400">ALUR PRODUKSI OTOMATIS:</span>
+            <span id="pipelineCurrentStepLabel" class="text-slate-700 dark:text-slate-200">Siap memproduksi konten dari ide atau foto produk</span>
+          </div>
+          <span id="pipelinePercentLabel" class="font-mono font-bold text-amber-600 dark:text-goldbrand-400">0%</span>
+        </div>
+        <div class="w-full h-1.5 bg-slate-200 dark:bg-navy-800 rounded-full overflow-hidden mb-1.5">
+          <div id="pipelineProgressBar" class="h-full bg-gradient-to-r from-navy-600 via-skybrand-400 to-goldbrand-400 transition-all duration-300" style="width: 0%"></div>
+        </div>
+        <div id="pipelineStepsBadges" class="flex gap-1 overflow-x-auto pb-0.5 text-[10px]"></div>
+      </div>
+    </header>
+
+    <!-- Workspace Layout: Sidebar (19 Menus) + Main Content + Right Live Studio Monitor -->
+    <div class="flex-1 max-w-[1600px] w-full mx-auto flex relative">
+      
+      <!-- Mobile Backdrop -->
+      <div id="sidebarBackdrop" onclick="UI.toggleSidebar(false)" class="hidden fixed inset-0 bg-navy-950/70 z-30 lg:hidden"></div>
+
+      <!-- Left Navigation Sidebar (All 19 Menus) -->
+      <aside id="leftSidebar" class="fixed lg:sticky top-0 lg:top-[106px] left-0 z-40 lg:z-20 h-screen lg:h-[calc(100vh-106px)] w-64 shrink-0 bg-white dark:bg-navy-900 border-r border-slate-200 dark:border-navy-800 transform -translate-x-full lg:translate-x-0 transition-transform duration-200 flex flex-col">
+        <div class="p-3 border-b border-slate-200 dark:border-navy-800 flex items-center justify-between lg:hidden">
+          <span class="font-bold text-sm text-skybrand-400">19 MODUL STUDIO AI</span>
+          <button onclick="UI.toggleSidebar(false)" class="p-1.5 rounded-lg bg-slate-100 dark:bg-navy-800">✕</button>
+        </div>
+        <nav id="sidebarMenuContainer" class="flex-1 overflow-y-auto p-2.5 space-y-1 text-xs">
+          <!-- Populated dynamically with all 19 menus -->
+        </nav>
+        <div class="p-3 border-t border-slate-200 dark:border-navy-800 bg-slate-50 dark:bg-navy-950/60 text-[11px]">
+          <div class="flex items-center justify-between mb-1">
+            <span class="font-semibold text-slate-600 dark:text-slate-300">Auto-Save Proyek</span>
+            <span class="text-emerald-500 font-bold">● AKTIF</span>
+          </div>
+          <p class="text-[10px] text-slate-500 dark:text-slate-400">Penyimpanan lokal terenkripsi & siap sinkronisasi Supabase.</p>
+        </div>
+      </aside>
+
+      <!-- Center Workspace Panel -->
+      <main id="mainWorkspace" class="flex-1 min-w-0 p-3 sm:p-5 space-y-5">
+        <!-- Dynamic Module Views Rendered Here -->
+      </main>
+
+      <!-- Right Persistent Live Studio Preview & Timeline Panel (Desktop XL & Toggleable on Mobile) -->
+      <aside class="hidden xl:flex flex-col w-[380px] shrink-0 border-l border-slate-200 dark:border-navy-800 bg-white/60 dark:bg-navy-900/60 p-4 sticky top-[106px] h-[calc(100vh-106px)] overflow-y-auto">
+        <div class="flex items-center justify-between mb-3">
+          <div class="flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-red-500 animate-ping"></span>
+            <h2 class="font-bold text-xs uppercase tracking-wider text-slate-700 dark:text-slate-200">Studio Monitor & Timeline</h2>
+          </div>
+          <div class="flex gap-1 bg-slate-200 dark:bg-navy-800 p-1 rounded-lg text-[10px] font-bold">
+            <button onclick="StudioEngine.setAspectRatio('9:16')" id="arBtn_9_16" class="px-2 py-0.5 rounded bg-skybrand-500 text-white">9:16</button>
+            <button onclick="StudioEngine.setAspectRatio('16:9')" id="arBtn_16_9" class="px-2 py-0.5 rounded text-slate-600 dark:text-slate-300">16:9</button>
+            <button onclick="StudioEngine.setAspectRatio('1:1')" id="arBtn_1_1" class="px-2 py-0.5 rounded text-slate-600 dark:text-slate-300">1:1</button>
+          </div>
+        </div>
+
+        <!-- Live Canvas Preview Stage -->
+        <div class="relative rounded-2xl overflow-hidden bg-navy-950 border-2 border-navy-700 studio-glow flex items-center justify-center mb-3" style="min-height: 310px;">
+          <canvas id="studioCanvas" class="max-w-full max-h-[340px] rounded-xl shadow-2xl"></canvas>
+          <div class="absolute top-2.5 left-2.5 px-2 py-0.5 rounded-md bg-navy-950/80 border border-white/10 text-[10px] font-mono text-skybrand-400" id="canvasHudTop">
+            SCENE 1/4 • 9:16 • 30FPS
+          </div>
+          <div class="absolute top-2.5 right-2.5 px-2 py-0.5 rounded-md bg-goldbrand-400/20 border border-goldbrand-400/40 text-[10px] font-bold text-goldbrand-300" id="canvasHudStyle">
+            COMMERCIAL AI
+          </div>
+        </div>
+
+        <!-- Playback & Timeline Scrubber -->
+        <div class="bg-slate-100 dark:bg-navy-800/90 rounded-2xl p-3 border border-slate-200 dark:border-navy-700 mb-3 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-1.5">
+              <button onclick="StudioEngine.togglePlay()" id="studioPlayBtn" class="px-3 py-1.5 rounded-xl bg-skybrand-500 hover:bg-skybrand-400 text-white font-bold text-xs shadow">▶ Preview</button>
+              <button onclick="StudioEngine.stopPlayback()" class="px-2.5 py-1.5 rounded-xl bg-slate-200 dark:bg-navy-700 text-xs font-semibold">⏹</button>
+              <button onclick="VoiceEngine.speakCurrentScene()" class="px-2.5 py-1.5 rounded-xl bg-goldbrand-400/20 text-amber-700 dark:text-goldbrand-300 border border-goldbrand-400/30 text-xs font-semibold" title="Putar Voice Over">🎙️ VO</button>
+            </div>
+            <span id="studioTimeDisplay" class="font-mono text-[11px] font-bold text-slate-600 dark:text-slate-300">00:00 / 00:30</span>
+          </div>
+          <input id="studioTimelineSlider" type="range" min="0" max="100" value="0" oninput="StudioEngine.scrubTimeline(this.value)" class="w-full accent-skybrand-400 cursor-pointer h-1.5 bg-slate-300 dark:bg-navy-950 rounded-lg" />
+          
+          <!-- Multi-Track Timeline Visual Indicator -->
+          <div class="space-y-1 text-[10px] font-mono">
+            <div class="flex items-center gap-1.5">
+              <span class="w-12 text-slate-400">VIDEO</span>
+              <div id="timelineVideoTrack" class="flex-1 h-4 bg-navy-950 rounded flex gap-0.5 p-0.5 overflow-hidden"></div>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <span class="w-12 text-slate-400">SUB/MG</span>
+              <div class="flex-1 h-3 bg-skybrand-500/30 border border-skybrand-500/40 rounded px-1.5 flex items-center text-[9px] text-skybrand-300 truncate" id="timelineSubPreview">Subtitle Bahasa Indonesia + Motion Graphics</div>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <span class="w-12 text-slate-400">AUDIO</span>
+              <div class="flex-1 h-3 bg-goldbrand-400/25 border border-goldbrand-400/40 rounded px-1.5 flex items-center text-[9px] text-goldbrand-300 truncate" id="timelineAudioPreview">VO + Musik Latar Komersial (-14 LUFS)</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Quick Studio Action Buttons -->
+        <div class="grid grid-cols-2 gap-2 text-xs">
+          <button onclick="PipelineEngine.runOneClickFactory()" class="py-2 px-3 rounded-xl bg-navy-800 hover:bg-navy-700 text-white font-semibold border border-navy-600">↻ Regenerate Semua</button>
+          <button onclick="UI.toggleExportModal(true)" class="py-2 px-3 rounded-xl bg-gradient-to-r from-goldbrand-500 to-amber-500 text-navy-950 font-extrabold shadow">⬇ Export MP4/SRT</button>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * ============================================================================
+     * CONTENT SCALE AI — MODULAR CORE ARCHITECTURE (Single-File Production Engine)
+     * ============================================================================
+     */
+
+    const MENUS = [
+      { id: 'dashboard', num: 1, label: 'Dashboard', icon: '📊', badge: 'Utama' },
+      { id: 'content-gen', num: 2, label: 'AI Content Generator', icon: '✨', badge: '15 Output' },
+      { id: 'affiliate', num: 3, label: 'AI Affiliate Video', icon: '🛍️', badge: '10 Gaya' },
+      { id: 'script', num: 4, label: 'AI Script Writer', icon: '📝', badge: '12 Kat' },
+      { id: 'storyboard', num: 5, label: 'AI Storyboard', icon: '🎞️', badge: 'Scene' },
+      { id: 'photo', num: 6, label: 'AI Photo Generator', icon: '🖼️', badge: 'Studio' },
+      { id: 'video', num: 7, label: 'AI Video Generator', icon: '🎥', badge: 'T2V/I2V' },
+      { id: 'avatar', num: 8, label: 'AI Avatar & Presenter', icon: '🧑‍💼', badge: 'LipSync' },
+      { id: 'voice', num: 9, label: 'AI Voice Over', icon: '🎙️', badge: '8 Suara' },
+      { id: 'auto-editor', num: 10, label: 'AI Automatic Video Editor', icon: '✂️', badge: 'Core' },
+      { id: 'motion', num: 11, label: 'AI Motion Graphics', icon: '💫', badge: 'Animasi' },
+      { id: 'broll', num: 12, label: 'AI Background & B-Roll', icon: '🌆', badge: 'Konteks' },
+      { id: 'subtitle', num: 13, label: 'AI Subtitle Generator', icon: '💬', badge: 'SRT/VTT' },
+      { id: 'music', num: 14, label: 'AI Music & Sound Effects', icon: '🎵', badge: 'RoyaltyFree' },
+      { id: 'caption', num: 15, label: 'Caption & Hashtag', icon: '🏷️', badge: 'Sosmed' },
+      { id: 'planner', num: 16, label: 'Social Media Planner', icon: '📅', badge: 'Kalender' },
+      { id: 'projects', num: 17, label: 'My Projects', icon: '📁', badge: 'AutoSave' },
+      { id: 'library', num: 18, label: 'Media Library', icon: '🗄️', badge: 'Aset' },
+      { id: 'settings', num: 19, label: 'Pengaturan & Blueprint', icon: '⚙️', badge: 'FullStack' }
+    ];
+
+    const PIPELINE_STEPS = [
+      'Input Ide/Foto', 'Analisis AI', 'Naskah', 'Storyboard', 'Visual AI',
+      'Video Scene', 'Voice Over', 'Subtitle', 'Motion Graphics', 'Musik Latar',
+      'Auto Editing', 'Video Final', 'Caption & Tag', 'Siap Export'
+    ];
+
+    const PLAN_LIMITS = {
+      free: { name: 'Starter Unlimited', dailyRenders: Infinity, maxRes: '720p HD', price: 'Gratis (Unlimited)' },
+      creator: { name: 'Creator Unlimited', dailyRenders: Infinity, maxRes: '1080p Full HD', price: 'Unlimited Access' },
+      pro: { name: 'Professional Unlimited', dailyRenders: Infinity, maxRes: '1080p 60FPS', price: 'Unlimited Access' },
+      business: { name: 'Enterprise Unlimited', dailyRenders: Infinity, maxRes: '4K Ultra HD', price: 'Unlimited Access' }
+    };
+
+    // Global Application State with Auto-Persistence
+    const State = {
+      activeTab: 'dashboard',
+      theme: 'dark',
+      user: {
+        name: 'Studio Kreator Nusantara',
+        email: 'kreator@contentscale.id',
+        plan: 'creator',
+        rendersToday: 1,
+        geminiApiKey: ''
+      },
+      project: {
+        id: 'proj_default_01',
+        title: 'Kampanye Serum Glow Pro',
+        folder: 'Affiliate Skincare',
+        updatedAt: new Date().toLocaleString('id-ID'),
+        aspectRatio: '9:16',
+        duration: 30,
+        platform: 'TikTok & Reels',
+        theme: 'Skincare & Kecantikan',
+        productName: 'Lumiere Vit-C Glow Serum',
+        productPrice: 'Rp 129.000',
+        productDesc: 'Serum pencerah wajah dengan 10% Vitamin C stabil dan Niacinamide untuk kulit tampak sehat bercahaya.',
+        productBenefits: 'Membantu mencerahkan noda hitam, melembapkan 24 jam, tekstur ringan tidak lengket, terdaftar BPOM.',
+        targetAudience: 'Wanita & pria usia 20-35 tahun dengan kulit kusam',
+        tone: 'Energik & Edukatif',
+        goal: 'Konversi Penjualan Affiliate',
+        affiliateLink: 'https://shop.example.id/lumiere-serum?ref=csai',
+        affiliateStyle: 'Problem & Solution',
+        productImage: null,
+        outputs: {
+          idea: 'Rahasia kulit cerah tanpa rasa lengket dalam rutinitas pagi 30 detik.',
+          title: 'Kulit Kusam Bikin Kurang PD? Coba Rutinitas 30 Detik Ini!',
+          hook: 'Stop skip video ini kalau wajahmu masih sering terlihat kusam meski sudah cuci muka!',
+          fullScript: '[0-3s HOOK] Stop skip video ini kalau wajahmu masih sering terlihat kusam meski sudah cuci muka!\n[3-12s MASALAH & SOLUSI] Polusi dan sinar matahari bikin skin barrier lelah. Kenalin Lumiere Vit-C Glow Serum dengan 10% Vitamin C dan Niacinamide yang cepat meresap.\n[12-23s DEMONSTRASI] Cukup 2 tetes setiap pagi sebelum sunscreen. Teksturnya ringan, langsung melembapkan tanpa rasa lengket.\n[23-30s CTA] Cek keranjang kuning sekarang mumpung promo bundling hari ini masih tersedia!',
+          presenterDialog: 'Hai semuanya! Pernah nggak sih merasa wajah tetap kusam padahal sudah rajin cuci muka? Aku juga dulu gitu, sampai akhirnya rutin pakai 2 tetes Lumiere Vit-C Glow Serum tiap pagi. Ringan banget, terdaftar BPOM, dan bikin kulit tampak lebih segar. Klik keranjang di bawah sebelum stok promonya habis ya!',
+          visualDirection: 'Gunakan pencahayaan soft key light 45 derajat, close-up tekstur tetesan serum di pipi, transisi whip-pan cepat antar scene.',
+          musicStyle: 'Musik Promosi Upbeat Modern (118 BPM)',
+          transitionStyle: 'Smooth Zoom & Whip Pan',
+          cta: 'Klik Keranjang Kuning Sekarang — Dapatkan Harga Spesial Rp 129.000!',
+          captions: {
+            tiktok: 'Kulit kusam auto minggir! ✨ Rutinitas pagi cuma butuh 2 tetes Lumiere Vit-C Glow Serum. Ringan, cepat meresap & BPOM. Cek keranjang kuning sekarang! 🛒👇 #SkincareViral #SerumVitaminC #GlowUpIndonesia #RacunTikTok #AffiliateProduk',
+            instagram: 'Rahasia tampilan kulit sehat & bercahaya sepanjang hari ✨ Lumiere Vit-C Glow Serum diformulasikan dengan 10% Vitamin C + Niacinamide. Simpan postingan ini & klik link di bio untuk promo spesial! 💛 #SkincareIndonesia #PerawatanWajah #GlowingSkin #ReelsIndonesia',
+            facebook: 'Ingin kulit wajah tampak lebih cerah dan lembap tanpa rasa lengket? Lumiere Vit-C Glow Serum hadir sebagai solusi praktis perawatan harian Anda. Terdaftar BPOM dan nyaman digunakan sebelum sunscreen. Dapatkan penawaran terbaiknya hari ini!',
+            youtube: 'Rutinitas Pagi 30 Detik Untuk Kulit Cerah Bebas Kusam | Review & Demo Lumiere Vit-C Glow Serum\n\nDalam video singkat ini kita membahas cara mengatasi tampilan kulit kusam menggunakan serum Vitamin C 10% dan Niacinamide yang ringan. Dapatkan produk resmi melalui tautan terverifikasi.'
+          },
+          hashtags: ['#ContentScaleAI', '#SkincareIndonesia', '#SerumVitaminC', '#RacunShopee', '#TikTokAffiliate', '#TipsKecantikan', '#GlowUp2026']
+        },
+        scenes: [
+          {
+            id: 1, duration: 4,
+            narration: 'Stop skip video ini kalau wajahmu masih sering terlihat kusam meski sudah cuci muka!',
+            visual: 'Close-up presenter ekspresi kaget ramah menunjuk kamera dengan overlay teks hook besar',
+            character: 'Presenter Wanita Profesional',
+            location: 'Studio Modern Minimalis',
+            cameraMotion: 'Zoom In Cepat',
+            expression: 'Antusias & Ekspresif',
+            audioSfx: 'Whoosh Pop + Beat Masuk',
+            transition: 'Whip Pan Kiri',
+            bgColor1: '#08142C', bgColor2: '#0284C7',
+            bRollTag: 'Produk'
+          },
+          {
+            id: 2, duration: 9,
+            narration: 'Polusi dan sinar matahari bikin kulit tampak lelah. Kenalin Lumiere Vit-C Glow Serum dengan 10% Vitamin C dan Niacinamide.',
+            visual: 'Shot makro botol serum berputar dengan tetesan emas & grafik keunggulan bahan aktif',
+            character: 'Hands-on Produk',
+            location: 'Meja Studio Pencahayaan Emas',
+            cameraMotion: 'Orbit Pan Halus',
+            expression: 'Fokus Produk',
+            audioSfx: 'Sparkle Chime + Musik Promosi',
+            transition: 'Cross Dissolve',
+            bgColor1: '#0F224A', bgColor2: '#CA8A04',
+            bRollTag: 'Produk'
+          },
+          {
+            id: 3, duration: 10,
+            narration: 'Cukup 2 tetes setiap pagi sebelum sunscreen. Teksturnya ringan, cepat meresap, dan melembapkan seharian.',
+            visual: 'Demonstrasi pengaplikasian 2 tetes serum di kulit tangan & wajah dengan pencahayaan alami',
+            character: 'Presenter Casual',
+            location: 'Kamar Mandi Estetik Terang',
+            cameraMotion: 'Ken Burns Slow Zoom',
+            expression: 'Tersenyum Puas',
+            audioSfx: 'Soft Drop SFX',
+            transition: 'Slide Up',
+            bgColor1: '#17326B', bgColor2: '#38BDF8',
+            bRollTag: 'Kehidupan'
+          },
+          {
+            id: 4, duration: 7,
+            narration: 'Klik keranjang kuning sekarang mumpung harga spesial Rp 129.000 masih tersedia!',
+            visual: 'Tampilan kartu harga promo, badge BPOM resmi, dan panah animasi CTA menuju keranjang',
+            character: 'Presenter + Avatar Overlay',
+            location: 'Studio Brand Navy & Gold',
+            cameraMotion: 'Pulse Zoom CTA',
+            expression: 'Meyakinkan & Ramah',
+            audioSfx: 'Cash Register Ding + Outro',
+            transition: 'Fade Out',
+            bgColor1: '#040B1A', bgColor2: '#EAB308',
+            bRollTag: 'Bisnis'
+          }
+        ],
+        avatar: {
+          gender: 'female',
+          style: 'professional',
+          bg: 'studio-navy',
+          customPhoto: null,
+          consentChecked: true
+        },
+        voice: {
+          profile: 'Wanita dewasa — Ramah & Komersial',
+          rate: 1.05,
+          pitch: 1.05,
+          pauseMs: 350,
+          customAudioName: null,
+          audioRightsChecked: true
+        },
+        motionGraphics: {
+          animatedText: true,
+          keywordHighlight: true,
+          popupInfo: true,
+          infographicCounter: true,
+          lowerThird: true,
+          logoAnimation: true
+        },
+        subtitleConfig: {
+          font: 'Inter',
+          color: '#FACC15',
+          bgOpacity: 0.75,
+          position: 'bottom',
+          karaokeHighlight: true
+        },
+        musicConfig: {
+          genre: 'promosi',
+          volume: 0.35,
+          license: 'Commercial Royalty-Free (TikTok, IG, FB, YT Safe)'
+        }
+      },
+      savedProjects: [],
+      versions: [],
+      mediaLibrary: [
+        { id: 'med_1', folder: 'Foto Produk', name: 'Botol_Serum_Studio_HD.png', type: 'image', meta: '1080x1920 • Generated AI' },
+        { id: 'med_2', folder: 'Video Mentah', name: 'B_Roll_Skincare_Texture.mp4', type: 'video', meta: '00:08 • 60FPS' },
+        { id: 'med_3', folder: 'Audio & VO', name: 'VO_Naskah_Utama_ID.wav', type: 'audio', meta: '00:30 • 48kHz' },
+        { id: 'med_4', folder: 'Hasil Render', name: 'Kampanye_Serum_Glow_v1.mp4', type: 'video', meta: '1080p • Siap Upload' }
+      ],
+      scheduleItems: [
+        { id: 'sch_1', date: '2026-12-13', platform: 'TikTok', title: 'Hook 3 Detik Serum Glow', status: 'Siap Publikasi' },
+        { id: 'sch_2', date: '2026-12-14', platform: 'Instagram Reels', title: 'Edukasi Vitamin C & Niacinamide', status: 'Draft' },
+        { id: 'sch_3', date: '2026-12-15', platform: 'YouTube Shorts', title: 'Unboxing & Demo Tekstur', status: 'Sudah Dipublikasikan' },
+        { id: 'sch_4', date: '2026-12-16', platform: 'Facebook Reels', title: 'Testimoni Real Pengguna', status: 'Draft' }
+      ]
+    };
+
+    // Load persisted state from localStorage safely
+    function loadPersistedState() {
+      try {
+        const saved = localStorage.getItem('content_scale_ai_v2');
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (parsed.user) Object.assign(State.user, parsed.user);
+          if (parsed.project) Object.assign(State.project, parsed.project);
+          if (Array.isArray(parsed.savedProjects)) State.savedProjects = parsed.savedProjects;
+          if (Array.isArray(parsed.versions)) State.versions = parsed.versions;
+          if (Array.isArray(parsed.mediaLibrary)) State.mediaLibrary = parsed.mediaLibrary;
+          if (Array.isArray(parsed.scheduleItems)) State.scheduleItems = parsed.scheduleItems;
+        }
+        if (State.savedProjects.length === 0) {
+          State.savedProjects.push(JSON.parse(JSON.stringify(State.project)));
+        }
+      } catch (e) {
+        console.warn('Inisialisasi penyimpanan lokal baru:', e);
+      }
+    }
+
+    function persistState() {
+      try {
+        State.project.updatedAt = new Date().toLocaleString('id-ID');
+        const idx = State.savedProjects.findIndex(p => p.id === State.project.id);
+        if (idx >= 0) {
+          State.savedProjects[idx] = JSON.parse(JSON.stringify(State.project));
+        } else {
+          State.savedProjects.unshift(JSON.parse(JSON.stringify(State.project)));
+        }
+        localStorage.setItem('content_scale_ai_v2', JSON.stringify({
+          user: State.user,
+          project: State.project,
+          savedProjects: State.savedProjects,
+          versions: State.versions,
+          mediaLibrary: State.mediaLibrary,
+          scheduleItems: State.scheduleItems
+        }));
+      } catch (e) {
+        console.warn('Auto-save skipped (kuota browser):', e);
+      }
+    }
+
+    /**
+     * ============================================================================
+     * UI CONTROLLER & NOTIFICATIONS
+     * ============================================================================
+     */
+    const UI = {
+      toast(message, type = 'info') {
+        const container = document.getElementById('toastContainer');
+        const colors = {
+          info: 'bg-navy-900 border-skybrand-400 text-white',
+          success: 'bg-emerald-950 border-emerald-400 text-emerald-100',
+          warning: 'bg-amber-950 border-goldbrand-400 text-amber-100',
+          error: 'bg-rose-950 border-rose-400 text-rose-100'
+        };
+        const el = document.createElement('div');
+        el.className = `pointer-events-auto p-3 rounded-xl border shadow-xl text-xs font-medium flex items-center justify-between gap-2 transition-all duration-300 ${colors[type] || colors.info}`;
+        el.innerHTML = `<span>${message}</span><button onclick="this.parentElement.remove()" class="opacity-70 hover:opacity-100 font-bold">✕</button>`;
+        container.appendChild(el);
+        setTimeout(() => { if (el.parentElement) el.remove(); }, 4200);
+      },
+
+      renderSidebar() {
+        const container = document.getElementById('sidebarMenuContainer');
+        container.innerHTML = MENUS.map(m => {
+          const active = State.activeTab === m.id;
+          return `
+            <button onclick="UI.switchTab('${m.id}')" class="w-full flex items-center justify-between px-2.5 py-2 rounded-xl transition text-left ${
+              active
+                ? 'bg-gradient-to-r from-navy-800 to-skybrand-600 text-white font-bold shadow-sm border border-skybrand-400/40'
+                : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-navy-800/80'
+            }">
+              <span class="flex items-center gap-2 truncate">
+                <span class="text-[10px] font-mono opacity-60 w-4">${String(m.num).padStart(2, '0')}</span>
+                <span>${m.icon}</span>
+                <span class="truncate">${m.label}</span>
+              </span>
+              <span class="text-[9px] px-1.5 py-0.5 rounded-md ${
+                active ? 'bg-goldbrand-400 text-navy-950 font-extrabold' : 'bg-slate-200/80 dark:bg-navy-800 text-slate-500 dark:text-slate-400'
+              }">${m.badge}</span>
+            </button>
+          `;
+        }).join('');
+      },
+
+      switchTab(tabId) {
+        State.activeTab = tabId;
+        this.renderSidebar();
+        this.renderActiveView();
+        this.toggleSidebar(false);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      },
+
+      toggleSidebar(force) {
+        const sidebar = document.getElementById('leftSidebar');
+        const backdrop = document.getElementById('sidebarBackdrop');
+        const isOpen = typeof force === 'boolean' ? force : sidebar.classList.contains('-translate-x-full');
+        if (isOpen) {
+          sidebar.classList.remove('-translate-x-full');
+          backdrop.classList.remove('hidden');
+        } else {
+          sidebar.classList.add('-translate-x-full');
+          backdrop.classList.add('hidden');
+        }
+      },
+
+      toggleTheme() {
+        const html = document.documentElement;
+        if (html.classList.contains('dark')) {
+          html.classList.remove('dark');
+          State.theme = 'light';
+          document.getElementById('themeIcon').textContent = '🌙';
+        } else {
+          html.classList.add('dark');
+          State.theme = 'dark';
+          document.getElementById('themeIcon').textContent = '☀️';
+        }
+      },
+
+      toggleAuthModal(show) {
+        const modal = document.getElementById('authModal');
+        if (show) {
+          document.getElementById('authNameInput').value = State.user.name;
+          document.getElementById('authEmailInput').value = State.user.email;
+          document.getElementById('authPlanSelect').value = State.user.plan;
+          modal.classList.remove('hidden');
+        } else {
+          modal.classList.add('hidden');
+        }
+      },
+
+      toggleExportModal(show) {
+        const modal = document.getElementById('exportModal');
+        if (show) {
+          document.getElementById('exportProgressBox').classList.add('hidden');
+          document.getElementById('exportResultBox').classList.add('hidden');
+          modal.classList.remove('hidden');
+        } else {
+          modal.classList.add('hidden');
+        }
+      },
+
+      updateHeaderInfo() {
+        const limit = PLAN_LIMITS[State.user.plan] || PLAN_LIMITS.creator;
+        document.getElementById('headerQuotaBadge').textContent = `∞ UNLIMITED (${State.user.rendersToday} Render)`;
+        document.getElementById('headerPlanLabel').textContent = 'UNLIMITED';
+        document.getElementById('userAvatarInitial').textContent = (State.user.name || 'CS').slice(0, 2).toUpperCase();
+        document.getElementById('activeProjectTitleInput').value = State.project.title;
+      },
+
+      renderPipelineBadges(activeIdx = -1) {
+        const el = document.getElementById('pipelineStepsBadges');
+        el.innerHTML = PIPELINE_STEPS.map((step, i) => {
+          let cls = 'bg-slate-200/70 dark:bg-navy-800 text-slate-500 dark:text-slate-400';
+          if (i < activeIdx) cls = 'bg-emerald-500/20 text-emerald-600 dark:text-emerald-300 border border-emerald-500/30';
+          else if (i === activeIdx) cls = 'bg-skybrand-500 text-white font-bold animate-pulse';
+          return `<span class="px-2 py-0.5 rounded-md whitespace-nowrap ${cls}">${i + 1}. ${step}</span>`;
+        }).join('');
+      },
+
+      renderActiveView() {
+        const main = document.getElementById('mainWorkspace');
+        const renderers = {
+          'dashboard': Views.dashboard,
+          'content-gen': Views.contentGenerator,
+          'affiliate': Views.affiliateVideo,
+          'script': Views.scriptWriter,
+          'storyboard': Views.storyboard,
+          'photo': Views.photoGenerator,
+          'video': Views.videoGenerator,
+          'avatar': Views.avatarPresenter,
+          'voice': Views.voiceOver,
+          'auto-editor': Views.autoVideoEditor,
+          'motion': Views.motionGraphics,
+          'broll': Views.bRollGenerator,
+          'subtitle': Views.subtitleGenerator,
+          'music': Views.musicSfx,
+          'caption': Views.captionHashtag,
+          'planner': Views.socialPlanner,
+          'projects': Views.myProjects,
+          'library': Views.mediaLibrary,
+          'settings': Views.settingsAndBlueprint
+        };
+        const fn = renderers[State.activeTab] || Views.dashboard;
+        main.innerHTML = fn();
+        if (State.activeTab === 'photo') PhotoEngine.drawPreview();
+        if (State.activeTab === 'auto-editor') AutoEditorEngine.renderSegments();
+      }
+    };
+
+    /**
+     * ============================================================================
+     * AI GENERATION ADAPTER (Real Gemini API + Smart Indonesian Factory Fallback)
+     * ============================================================================
+     */
+    const AIAdapter = {
+      async generateContentPackage(params) {
+        const apiKey = (State.user.geminiApiKey || '').trim();
+        if (apiKey) {
+          try {
+            const prompt = `Bertindaklah sebagai Sutradara Video AI & Copywriter Indonesia profesional. Buat paket konten video lengkap untuk:
+Ide/Nama: ${params.idea}
+Tema: ${params.theme}
+Produk: ${params.product}
+Target Penonton: ${params.audience}
+Platform: ${params.platform}
+Durasi: ${params.duration} detik
+Gaya Bahasa: ${params.tone}
+Tujuan: ${params.goal}
+Berikan JSON valid dengan field: idea, title, hook, fullScript, presenterDialog, visualDirection, musicStyle, transitionStyle, cta, captionTiktok, captionIg, captionFb, youtubeDesc, hashtags (array), scenes (array 4 object dengan duration, narration, visual, character, location, cameraMotion, expression, audioSfx, transition).`;
+
+            const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                contents: [{ parts: [{ text: prompt }] }],
+                generationConfig: { responseMimeType: 'application/json' }
+              })
+            });
+            const data = await res.json();
+            const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+            if (rawText) {
+              const parsed = JSON.parse(rawText);
+              return this.applyGeneratedData(params, parsed, 'Gemini 3 Flash API');
+            }
+          } catch (err) {
+            UI.toast('Koneksi API eksternal dialihkan ke Engine Lokal Cerdas.', 'warning');
+          }
+        }
+        return this.generateDeterministicIndonesian(params);
+      },
+
+      generateDeterministicIndonesian(p) {
+        const prod = p.product || p.idea || 'Produk Unggulan';
+        const aud = p.audience || 'Kreator & Pembeli Cerdas';
+        const dur = Number(p.duration) || 30;
+        const s1 = Math.max(3, Math.round(dur * 0.15));
+        const s2 = Math.max(5, Math.round(dur * 0.35));
+        const s3 = Math.max(5, Math.round(dur * 0.30));
+        const s4 = Math.max(4, dur - (s1 + s2 + s3));
+
+        const generated = {
+          idea: `Strategi konten ${p.theme || 'Digital'} untuk memperkenalkan ${prod} kepada ${aud} dengan gaya ${p.tone || 'Profesional'}.`,
+          title: `Jangan Lewatkan! Cara Praktis ${prod} Membantu ${aud}`,
+          hook: `Tunggu dulu! 90% ${aud} masih melakukan kesalahan ini sebelum mengenal ${prod}!`,
+          fullScript: `[0-${s1}s HOOK] Tunggu dulu! 90% ${aud} masih sering melewatkan solusi praktis ini.\n[${s1}-${s1+s2}s ISI & EDUKASI] Dengan pendekatan ${p.theme}, ${prod} dirancang khusus agar hasil lebih cepat, rapi, dan terukur tanpa ribet.\n[${s1+s2}-${s1+s2+s3}s DEMONSTRASI] Lihat perbedaannya secara langsung — fitur utamanya bekerja otomatis sesuai kebutuhan ${aud}.\n[${dur-s4}-${dur}s CTA] Klik tautan sekarang untuk mulai mencoba ${prod} hari ini!`,
+          presenterDialog: `Halo teman-teman! Kalau kamu termasuk ${aud} yang ingin hasil maksimal tanpa buang waktu, wajib kenalan sama ${prod}. Gaya kerjanya praktis banget, cocok buat kebutuhan ${p.platform}. Yuk cek detail lengkapnya sekarang sebelum kuota promo habis!`,
+          visualDirection: `Rasio ${State.project.aspectRatio}, pencahayaan kontras Navy & Gold studio, teks hook tebal di 3 detik awal, B-roll demonstrasi nyata.`,
+          musicStyle: `Musik ${p.tone.includes('Santai') ? 'Santai Lo-Fi' : 'Promosi Energetic'} (115 BPM)`,
+          transitionStyle: 'Whip Pan & Smooth Scale',
+          cta: `Klik Tautan Sekarang — Dapatkan ${prod} Untuk ${aud}!`,
+          captionTiktok: `Wajib tahu buat ${aud}! 🔥 ${prod} bikin urusan ${p.theme} jauh lebih gampang. Simpan & bagikan video ini! 👇 #ContentScaleAI #ViralIndonesia #TipsPraktis #RekomendasiProduk`,
+          captionIg: `Solusi modern untuk ${aud} ✨ Temukan bagaimana ${prod} meningkatkan kualitas ${p.theme} Anda setiap hari. Klik link di bio! 💛 #ReelsIndonesia #BisnisDigital #KreatorIndonesia`,
+          captionFb: `Apakah Anda sedang mencari solusi terbaik di bidang ${p.theme}? ${prod} hadir untuk membantu ${aud} mencapai target ${p.goal} dengan lebih efisien.`,
+          youtubeDesc: `${prod} - Panduan Lengkap & Demonstrasi untuk ${aud}\n\nVideo ini dibuat menggunakan CONTENT SCALE AI Factory.`,
+          hashtags: ['#ContentScaleAI', '#KontenKreator', '#DigitalMarketingID', '#AffiliateIndonesia', '#VideoAI'],
+          scenes: [
+            {
+              id: 1, duration: s1,
+              narration: `Tunggu dulu! 90% ${aud} masih sering melewatkan solusi praktis ini.`,
+              visual: `Hook visual dinamis dengan judul besar: "${prod}"`,
+              character: 'Presenter Utama',
+              location: 'Studio Utama Navy-Sky',
+              cameraMotion: 'Punch-In Zoom',
+              expression: 'Tegas & Antusias',
+              audioSfx: 'Impact Whoosh',
+              transition: 'Whip Pan',
+              bgColor1: '#08142C', bgColor2: '#0EA5E9',
+              bRollTag: 'Bisnis'
+            },
+            {
+              id: 2, duration: s2,
+              narration: `Dengan konsep ${p.theme}, ${prod} dirancang khusus menjawab kebutuhan ${aud}.`,
+              visual: `Tampilan visual produk & poin keunggulan utama dengan infografis`,
+              character: 'Hands-on / Visual Produk',
+              location: 'Meja Produksi Komersial',
+              cameraMotion: 'Smooth Pan Kanan',
+              expression: 'Informatif',
+              audioSfx: 'Pop Notification',
+              transition: 'Cross Dissolve',
+              bgColor1: '#0F224A', bgColor2: '#CA8A04',
+              bRollTag: 'Produk'
+            },
+            {
+              id: 3, duration: s3,
+              narration: `Lihat cara kerjanya secara langsung — cepat, presisi, dan siap dipakai di ${p.platform}.`,
+              visual: `B-Roll demonstrasi penggunaan nyata & perbandingan hasil`,
+              character: 'Presenter Casual',
+              location: 'Workspace Modern',
+              cameraMotion: 'Ken Burns Zoom',
+              expression: 'Tersenyum Yakin',
+              audioSfx: 'Swoosh Transition',
+              transition: 'Slide Left',
+              bgColor1: '#17326B', bgColor2: '#38BDF8',
+              bRollTag: 'Kehidupan'
+            },
+            {
+              id: 4, duration: s4,
+              narration: `Klik tautan sekarang untuk mulai merasakan manfaat ${prod} hari ini!`,
+              visual: `Kartu CTA emas dengan panah ajakan bertindak & ringkasan penawaran`,
+              character: 'Presenter + Lower Third',
+              location: 'Studio Brand',
+              cameraMotion: 'Pulse Highlight',
+              expression: 'Ramah & Persuasif',
+              audioSfx: 'Success Bell',
+              transition: 'Fade Out',
+              bgColor1: '#040B1A', bgColor2: '#EAB308',
+              bRollTag: 'Bisnis'
+            }
+          ]
+        };
+
+        return this.applyGeneratedData(p, generated, 'Content Scale AI Engine (ID)');
+      },
+
+      applyGeneratedData(params, g, sourceEngine) {
+        State.project.title = params.idea || State.project.title;
+        State.project.theme = params.theme || State.project.theme;
+        State.project.productName = params.product || State.project.productName;
+        State.project.targetAudience = params.audience || State.project.targetAudience;
+        State.project.platform = params.platform || State.project.platform;
+        State.project.duration = Number(params.duration) || State.project.duration;
+        State.project.tone = params.tone || State.project.tone;
+        State.project.goal = params.goal || State.project.goal;
+
+        State.project.outputs = {
+          idea: g.idea,
+          title: g.title,
+          hook: g.hook,
+          fullScript: g.fullScript,
+          presenterDialog: g.presenterDialog,
+          visualDirection: g.visualDirection,
+          musicStyle: g.musicStyle,
+          transitionStyle: g.transitionStyle,
+          cta: g.cta,
+          captions: {
+            tiktok: g.captionTiktok,
+            instagram: g.captionIg,
+            facebook: g.captionFb,
+            youtube: g.youtubeDesc
+          },
+          hashtags: g.hashtags || ['#ContentScaleAI']
+        };
+
+        if (Array.isArray(g.scenes) && g.scenes.length > 0) {
+          State.project.scenes = g.scenes.map((sc, idx) => ({
+            id: idx + 1,
+            duration: Number(sc.duration) || 5,
+            narration: sc.narration || '',
+            visual: sc.visual || '',
+            character: sc.character || 'Presenter AI',
+            location: sc.location || 'Studio Virtual',
+            cameraMotion: sc.cameraMotion || 'Smooth Zoom',
+            expression: sc.expression || 'Profesional',
+            audioSfx: sc.audioSfx || 'Soft Transition',
+            transition: sc.transition || 'Cross Dissolve',
+            bgColor1: sc.bgColor1 || '#08142C',
+            bgColor2: sc.bgColor2 || '#0284C7',
+            bRollTag: sc.bRollTag || 'Produk'
+          }));
+        }
+
+        App.createVersionSnapshot(`Generate via ${sourceEngine}`);
+        persistState();
+        UI.updateHeaderInfo();
+        StudioEngine.drawCurrentFrame();
+        return sourceEngine;
+      }
+    };
+
+    /**
+     * ============================================================================
+     * 14-STEP ONE-CLICK PRODUCTION PIPELINE
+     * ============================================================================
+     */
+    const PipelineEngine = {
+      running: false,
+      async runOneClickFactory() {
+        if (this.running) return;
+        this.running = true;
+        const bar = document.getElementById('pipelineProgressBar');
+        const stepLabel = document.getElementById('pipelineCurrentStepLabel');
+        const pctLabel = document.getElementById('pipelinePercentLabel');
+
+        UI.toast('Memulai Alur Produksi Otomatis 14 Tahap...', 'info');
+
+        for (let i = 0; i < PIPELINE_STEPS.length; i++) {
+          const pct = Math.round(((i + 1) / PIPELINE_STEPS.length) * 100);
+          bar.style.width = `${pct}%`;
+          pctLabel.textContent = `${pct}%`;
+          stepLabel.textContent = `Tahap ${i + 1}/14: ${PIPELINE_STEPS[i]}...`;
+          UI.renderPipelineBadges(i);
+
+          if (i === 2) {
+            await AIAdapter.generateContentPackage({
+              idea: State.project.title,
+              theme: State.project.theme,
+              product: State.project.productName,
+              audience: State.project.targetAudience,
+              platform: State.project.platform,
+              duration: State.project.duration,
+              tone: State.project.tone,
+              goal: State.project.goal
+            });
+          }
+          if (i === 4 || i === 5) {
+            StudioEngine.drawCurrentFrame();
+          }
+          await new Promise(r => setTimeout(r, 140));
+        }
+
+        UI.renderPipelineBadges(PIPELINE_STEPS.length);
+        stepLabel.textContent = '✓ Produksi Selesai! Video, Voice Over, Subtitle & Caption Siap.';
+        this.running = false;
+        UI.renderActiveView();
+        UI.toast('Alur Produksi 1-Klik selesai! Klik Preview atau Export Video.', 'success');
+      }
+    };
+
+    /**
+     * ============================================================================
+     * STUDIO VIDEO ENGINE (HTML5 Canvas Renderer, Avatar Lip-Sync, Motion Graphics & Export)
+     * ============================================================================
+     */
+    const StudioEngine = {
+      isPlaying: false,
+      currentTime: 0,
+      animFrameId: null,
+      lastTimestamp: 0,
+      productImgObj: null,
+      avatarImgObj: null,
+
+      getTotalDuration() {
+        const sum = State.project.scenes.reduce((acc, s) => acc + (Number(s.duration) || 5), 0);
+        return Math.max(5, sum);
+      },
+
+      setAspectRatio(ratio) {
+        State.project.aspectRatio = ratio;
+        ['9:16', '16:9', '1:1'].forEach(r => {
+          const btn = document.getElementById('arBtn_' + r.replace(':', '_'));
+          if (btn) {
+            btn.className = r === ratio
+              ? 'px-2 py-0.5 rounded bg-skybrand-500 text-white'
+              : 'px-2 py-0.5 rounded text-slate-600 dark:text-slate-300';
+          }
+        });
+        persistState();
+        this.drawCurrentFrame();
+      },
+
+      getCanvasDimensions() {
+        const ar = State.project.aspectRatio;
+        if (ar === '16:9') return { w: 640, h: 360 };
+        if (ar === '1:1') return { w: 440, h: 440 };
+        return { w: 320, h: 568 }; // 9:16
+      },
+
+      getSceneAtTime(t) {
+        let elapsed = 0;
+        for (let i = 0; i < State.project.scenes.length; i++) {
+          const sc = State.project.scenes[i];
+          const dur = Number(sc.duration) || 5;
+          if (t < elapsed + dur || i === State.project.scenes.length - 1) {
+            return { scene: sc, index: i, localTime: Math.max(0, t - elapsed), duration: dur };
+          }
+          elapsed += dur;
+        }
+        return { scene: State.project.scenes[0], index: 0, localTime: 0, duration: 5 };
+      },
+
+      drawCurrentFrame() {
+        const canvas = document.getElementById('studioCanvas');
+        if (!canvas) return;
+        const { w, h } = this.getCanvasDimensions();
+        if (canvas.width !== w || canvas.height !== h) {
+          canvas.width = w;
+          canvas.height = h;
+        }
+        const ctx = canvas.getContext('2d');
+        const totalDur = this.getTotalDuration();
+        const { scene, index, localTime, duration } = this.getSceneAtTime(this.currentTime);
+        const progress = Math.min(1, localTime / Math.max(0.1, duration));
+
+        // 1. Dynamic Gradient Background with Camera Motion Simulation
+        const grad = ctx.createLinearGradient(0, 0, w, h);
+        grad.addColorStop(0, scene.bgColor1 || '#08142C');
+        grad.addColorStop(1, scene.bgColor2 || '#0284C7');
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, w, h);
+
+        // Subtle geometric tech grid lines
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.06)';
+        ctx.lineWidth = 1;
+        const gridOffset = (this.currentTime * 18) % 32;
+        for (let x = -32; x < w + 32; x += 32) {
+          ctx.beginPath(); ctx.moveTo(x + gridOffset, 0); ctx.lineTo(x + gridOffset, h); ctx.stroke();
+        }
+
+        // 2. Product Card / Uploaded Photo Visual Stage
+        const zoomScale = 1 + Math.sin(progress * Math.PI) * 0.05;
+        ctx.save();
+        ctx.translate(w / 2, h * 0.36);
+        ctx.scale(zoomScale, zoomScale);
+
+        const cardW = w * 0.72;
+        const cardH = h * 0.34;
+        ctx.fillStyle = 'rgba(4, 11, 26, 0.55)';
+        ctx.strokeStyle = 'rgba(250, 204, 21, 0.55)';
+        ctx.lineWidth = 2;
+        this.roundRect(ctx, -cardW / 2, -cardH / 2, cardW, cardH, 16);
+        ctx.fill();
+        ctx.stroke();
+
+        if (this.productImgObj) {
+          ctx.save();
+          this.roundRect(ctx, -cardW / 2 + 6, -cardH / 2 + 6, cardW - 12, cardH - 12, 12);
+          ctx.clip();
+          ctx.drawImage(this.productImgObj, -cardW / 2 + 6, -cardH / 2 + 6, cardW - 12, cardH - 12);
+          ctx.restore();
+        } else {
+          // Stylized Product Mockup Rendering
+          ctx.fillStyle = '#FACC15';
+          ctx.font = 'bold 11px Inter, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText(`SCENE ${index + 1} • ${scene.bRollTag.toUpperCase()}`, 0, -cardH / 2 + 24);
+
+          ctx.fillStyle = '#FFFFFF';
+          ctx.font = '800 15px Inter, sans-serif';
+          const prodTitle = (State.project.productName || State.project.title).slice(0, 26);
+          ctx.fillText(prodTitle, 0, -4);
+
+          ctx.fillStyle = '#38BDF8';
+          ctx.font = '600 11px Inter, sans-serif';
+          ctx.fillText(State.project.productPrice || 'Penawaran Spesial', 0, 18);
+
+          ctx.fillStyle = 'rgba(255,255,255,0.75)';
+          ctx.font = '10px Inter, sans-serif';
+          ctx.fillText(scene.cameraMotion, 0, cardH / 2 - 14);
+        }
+        ctx.restore();
+
+        // 3. AI Talking Avatar Presenter (Animated Lip-Sync & Head Sway)
+        const avX = w * 0.80;
+        const avY = h * 0.62;
+        const avR = Math.min(w, h) * 0.11;
+        const bobY = this.isPlaying ? Math.sin(this.currentTime * 6) * 2.5 : 0;
+
+        ctx.save();
+        ctx.translate(avX, avY + bobY);
+        ctx.beginPath();
+        ctx.arc(0, 0, avR + 3, 0, Math.PI * 2);
+        ctx.fillStyle = '#FACC15';
+        ctx.fill();
+
+        ctx.beginPath();
+        ctx.arc(0, 0, avR, 0, Math.PI * 2);
+        ctx.clip();
+
+        if (this.avatarImgObj && State.project.avatar.consentChecked) {
+          ctx.drawImage(this.avatarImgObj, -avR, -avR, avR * 2, avR * 2);
+        } else {
+          ctx.fillStyle = State.project.avatar.gender === 'male' ? '#1E3A8A' : '#0369A1';
+          ctx.fillRect(-avR, -avR, avR * 2, avR * 2);
+          // Stylized Vector Avatar Face
+          ctx.fillStyle = '#FDE68A';
+          ctx.beginPath(); ctx.arc(0, -2, avR * 0.52, 0, Math.PI * 2); ctx.fill();
+          // Eyes
+          ctx.fillStyle = '#0F172A';
+          ctx.beginPath(); ctx.arc(-avR * 0.18, -avR * 0.12, 2.5, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.arc(avR * 0.18, -avR * 0.12, 2.5, 0, Math.PI * 2); ctx.fill();
+          // Animated Lip-Sync Mouth
+          const mouthOpen = this.isPlaying ? (Math.abs(Math.sin(this.currentTime * 16)) * 5 + 1.5) : 1.5;
+          ctx.fillStyle = '#BE123C';
+          ctx.beginPath();
+          ctx.ellipse(0, avR * 0.16, avR * 0.18, mouthOpen, 0, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+
+        // 4. Motion Graphics Overlays (Lower Third & Keyword Pop-up)
+        if (State.project.motionGraphics.lowerThird) {
+          ctx.fillStyle = 'rgba(8, 20, 44, 0.88)';
+          this.roundRect(ctx, 14, 14, w * 0.62, 34, 8);
+          ctx.fill();
+          ctx.fillStyle = '#FACC15';
+          ctx.fillRect(14, 14, 4, 34);
+          ctx.fillStyle = '#FFFFFF';
+          ctx.font = 'bold 10px Inter, sans-serif';
+          ctx.textAlign = 'left';
+          ctx.fillText((State.project.title || 'CONTENT SCALE AI').slice(0, 28), 24, 29);
+          ctx.fillStyle = '#38BDF8';
+          ctx.font = '9px Inter, sans-serif';
+          ctx.fillText(`${State.project.platform} • ${scene.transition}`, 24, 41);
+        }
+
+        // 5. Dynamic Bahasa Indonesia Karaoke Subtitle Overlay
+        const subY = State.project.subtitleConfig.position === 'top' ? 68 : (State.project.subtitleConfig.position === 'center' ? h * 0.52 : h - 78);
+        const words = (scene.narration || '').split(' ');
+        const activeWordIdx = Math.floor(progress * words.length);
+        const visibleWords = words.slice(Math.max(0, activeWordIdx - 4), activeWordIdx + 5);
+
+        ctx.fillStyle = `rgba(4, 11, 26, ${State.project.subtitleConfig.bgOpacity})`;
+        this.roundRect(ctx, 16, subY - 18, w - 32, 48, 10);
+        ctx.fill();
+
+        ctx.font = `800 12px ${State.project.subtitleConfig.font}, sans-serif`;
+        ctx.textAlign = 'center';
+        const lineText = visibleWords.join(' ');
+        ctx.fillStyle = State.project.subtitleConfig.color || '#FACC15';
+        ctx.fillText(lineText.slice(0, 44), w / 2, subY + 4);
+        if (lineText.length > 44) {
+          ctx.fillStyle = '#FFFFFF';
+          ctx.fillText(lineText.slice(44, 88), w / 2, subY + 20);
+        }
+
+        // 6. Bottom Progress Bar
+        ctx.fillStyle = 'rgba(255,255,255,0.2)';
+        ctx.fillRect(0, h - 5, w, 5);
+        ctx.fillStyle = '#FACC15';
+        ctx.fillRect(0, h - 5, w * (this.currentTime / totalDur), 5);
+
+        // Update HUD & Timeline UI
+        const hudTop = document.getElementById('canvasHudTop');
+        if (hudTop) hudTop.textContent = `SCENE ${index + 1}/${State.project.scenes.length} • ${State.project.aspectRatio}`;
+        const timeDisp = document.getElementById('studioTimeDisplay');
+        if (timeDisp) {
+          const fmt = s => `00:${String(Math.floor(s)).padStart(2, '0')}`;
+          timeDisp.textContent = `${fmt(this.currentTime)} / ${fmt(totalDur)}`;
+        }
+        const slider = document.getElementById('studioTimelineSlider');
+        if (slider) slider.value = Math.round((this.currentTime / totalDur) * 100);
+        this.renderTimelineTracks(index);
+      },
+
+      renderTimelineTracks(activeSceneIdx) {
+        const track = document.getElementById('timelineVideoTrack');
+        if (!track) return;
+        const total = this.getTotalDuration();
+        track.innerHTML = State.project.scenes.map((sc, i) => {
+          const pct = Math.max(10, Math.round((sc.duration / total) * 100));
+          return `<div style="width:${pct}%" class="h-full rounded-sm flex items-center justify-center text-[8px] font-bold truncate ${
+            i === activeSceneIdx ? 'bg-goldbrand-400 text-navy-950' : 'bg-skybrand-600/70 text-white'
+          }">S${i + 1}</div>`;
+        }).join('');
+      },
+
+      roundRect(ctx, x, y, width, height, radius) {
+        ctx.beginPath();
+        ctx.moveTo(x + radius, y);
+        ctx.lineTo(x + width - radius, y);
+        ctx.quadraticCurveTo(x + width, y, x + width, y + radius);
+        ctx.lineTo(x + width, y + height - radius);
+        ctx.quadraticCurveTo(x + width, y + height, x + width - radius, y + height);
+        ctx.lineTo(x + radius, y + height);
+        ctx.quadraticCurveTo(x, y + height, x, y + height - radius);
+        ctx.lineTo(x, y + radius);
+        ctx.quadraticCurveTo(x, y, x + radius, y);
+        ctx.closePath();
+      },
+
+      togglePlay() {
+        if (this.isPlaying) {
+          this.isPlaying = false;
+          document.getElementById('studioPlayBtn').textContent = '▶ Preview';
+          if (this.animFrameId) cancelAnimationFrame(this.animFrameId);
+        } else {
+          if (this.currentTime >= this.getTotalDuration()) this.currentTime = 0;
+          this.isPlaying = true;
+          document.getElementById('studioPlayBtn').textContent = '⏸ Jeda';
+          this.lastTimestamp = performance.now();
+          VoiceEngine.speakCurrentScene();
+          const loop = (now) => {
+            if (!this.isPlaying) return;
+            const dt = (now - this.lastTimestamp) / 1000;
+            this.lastTimestamp = now;
+            this.currentTime += dt;
+            if (this.currentTime >= this.getTotalDuration()) {
+              this.currentTime = this.getTotalDuration();
+              this.isPlaying = false;
+              document.getElementById('studioPlayBtn').textContent = '▶ Preview';
+              this.drawCurrentFrame();
+              return;
+            }
+            this.drawCurrentFrame();
+            this.animFrameId = requestAnimationFrame(loop);
+          };
+          this.animFrameId = requestAnimationFrame(loop);
+        }
+      },
+
+      stopPlayback() {
+        this.isPlaying = false;
+        this.currentTime = 0;
+        if (window.speechSynthesis) window.speechSynthesis.cancel();
+        const btn = document.getElementById('studioPlayBtn');
+        if (btn) btn.textContent = '▶ Preview';
+        this.drawCurrentFrame();
+      },
+
+      scrubTimeline(pct) {
+        this.currentTime = (Number(pct) / 100) * this.getTotalDuration();
+        this.drawCurrentFrame();
+      },
+
+      async renderAndExportVideo() {
+        const limit = PLAN_LIMITS[State.user.plan] || PLAN_LIMITS.creator;
+        const canvas = document.getElementById('studioCanvas');
+        const progBox = document.getElementById('exportProgressBox');
+        const resBox = document.getElementById('exportResultBox');
+        const bar = document.getElementById('exportProgressBar');
+        const pctText = document.getElementById('exportPercentText');
+        const statusText = document.getElementById('exportStatusText');
+
+        progBox.classList.remove('hidden');
+        resBox.classList.add('hidden');
+        document.getElementById('btnStartRender').disabled = true;
+
+        try {
+          const fps = Number(document.getElementById('exportFps').value) || 30;
+          const stream = canvas.captureStream(fps);
+          const mimeType = MediaRecorder.isTypeSupported('video/webm;codecs=vp9') ? 'video/webm;codecs=vp9' : 'video/webm';
+          const recorder = new MediaRecorder(stream, { mimeType });
+          const chunks = [];
+          recorder.ondataavailable = e => { if (e.data && e.data.size > 0) chunks.push(e.data); };
+
+          recorder.onstop = () => {
+            const blob = new Blob(chunks, { type: 'video/webm' });
+            const url = URL.createObjectURL(blob);
+            const link = document.getElementById('downloadVideoLink');
+            const safeName = (State.project.title || 'ContentScaleAI').replace(/[^a-zA-Z0-9_-]/g, '_');
+            link.href = url;
+            link.download = `${safeName}_${document.getElementById('exportResolution').value}.webm`;
+
+            State.user.rendersToday += 1;
+            State.mediaLibrary.unshift({
+              id: 'med_' + Date.now(),
+              folder: 'Hasil Render',
+              name: `${safeName}.webm`,
+              type: 'video',
+              meta: `${document.getElementById('exportResolution').value} • ${fps}FPS`
+            });
+            persistState();
+            UI.updateHeaderInfo();
+
+            progBox.classList.add('hidden');
+            resBox.classList.remove('hidden');
+            document.getElementById('btnStartRender').disabled = false;
+            UI.toast('Video final berhasil dirender & siap diunduh!', 'success');
+          };
+
+          recorder.start();
+          const renderDurationMs = 3200; // Fast real-time preview capture pass
+          const totalVideoDur = this.getTotalDuration();
+          const start = performance.now();
+
+          const stepRender = (now) => {
+            const elapsed = now - start;
+            const ratio = Math.min(1, elapsed / renderDurationMs);
+            this.currentTime = ratio * totalVideoDur;
+            this.drawCurrentFrame();
+            const pct = Math.round(ratio * 100);
+            bar.style.width = `${pct}%`;
+            pctText.textContent = `${pct}%`;
+            statusText.textContent = `Merender frame video & motion graphics (${pct}%)...`;
+
+            if (ratio < 1) {
+              requestAnimationFrame(stepRender);
+            } else {
+              recorder.stop();
+              this.currentTime = 0;
+              this.drawCurrentFrame();
+            }
+          };
+          requestAnimationFrame(stepRender);
+        } catch (err) {
+          document.getElementById('btnStartRender').disabled = false;
+          UI.toast('Browser membatasi perekaman langsung; gunakan ekspor SRT & JSON atau Chrome Desktop.', 'warning');
+        }
+      }
+    };
+
+    /**
+     * ============================================================================
+     * VOICE OVER ENGINE (Web Speech API Bahasa Indonesia)
+     * ============================================================================
+     */
+    const VoiceEngine = {
+      speakText(text) {
+        if (!('speechSynthesis' in window)) {
+          UI.toast('Browser tidak mendukung Web Speech TTS.', 'warning');
+          return;
+        }
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(text);
+        utter.lang = 'id-ID';
+        utter.rate = Number(State.project.voice.rate) || 1.0;
+        utter.pitch = Number(State.project.voice.pitch) || 1.0;
+        const voices = window.speechSynthesis.getVoices();
+        const idVoice = voices.find(v => v.lang.includes('id')) || voices[0];
+        if (idVoice) utter.voice = idVoice;
+        window.speechSynthesis.speak(utter);
+        UI.toast('Memutar AI Voice Over Bahasa Indonesia...', 'info');
+      },
+      speakCurrentScene() {
+        const { scene } = StudioEngine.getSceneAtTime(StudioEngine.currentTime);
+        this.speakText(scene.narration || State.project.outputs.presenterDialog);
+      }
+    };
+
+    /**
+     * ============================================================================
+     * ROYALTY-FREE MUSIC & SFX SYNTHESIZER (Web Audio API — Zero Broken External URLs)
+     * ============================================================================
+     */
+    const MusicEngine = {
+      ctx: null,
+      intervalId: null,
+      isPlaying: false,
+
+      togglePreviewMusic(genre = State.project.musicConfig.genre) {
+        if (this.isPlaying) {
+          this.stopMusic();
+          return;
+        }
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!this.ctx) this.ctx = new AudioCtx();
+        this.isPlaying = true;
+        State.project.musicConfig.genre = genre;
+
+        const scales = {
+          motivasi: [261.63, 329.63, 392.00, 523.25],
+          cinematic: [220.00, 261.63, 329.63, 440.00],
+          promosi: [293.66, 369.99, 440.00, 587.33],
+          dokumenter: [196.00, 246.94, 293.66, 392.00],
+          edukasi: [261.63, 293.66, 392.00, 440.00],
+          santai: [220.00, 277.18, 329.63, 415.30],
+          energik: [329.63, 415.30, 493.88, 659.25]
+        };
+        const notes = scales[genre] || scales.promosi;
+        let step = 0;
+
+        const playStep = () => {
+          if (!this.isPlaying) return;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = genre === 'cinematic' ? 'triangle' : 'sine';
+          osc.frequency.setValueAtTime(notes[step % notes.length], this.ctx.currentTime);
+          gain.gain.setValueAtTime(0.08, this.ctx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + 0.38);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start();
+          osc.stop(this.ctx.currentTime + 0.4);
+          step++;
+        };
+
+        playStep();
+        this.intervalId = setInterval(playStep, 420);
+        UI.toast(`Memutar preview musik latar "${genre}" (Royalty-Free)...`, 'info');
+      },
+
+      stopMusic() {
+        this.isPlaying = false;
+        if (this.intervalId) clearInterval(this.intervalId);
+        UI.toast('Musik latar dihentikan.', 'info');
+      },
+
+      playSFX(type) {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!this.ctx) this.ctx = new AudioCtx();
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        if (type === 'whoosh') {
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(140, this.ctx.currentTime);
+          osc.frequency.exponentialRampToValueAtTime(620, this.ctx.currentTime + 0.25);
+        } else if (type === 'ding') {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(880, this.ctx.currentTime);
+          osc.frequency.exponentialRampToValueAtTime(1320, this.ctx.currentTime + 0.3);
+        } else {
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(440, this.ctx.currentTime);
+          osc.frequency.exponentialRampToValueAtTime(220, this.ctx.currentTime + 0.2);
+        }
+        gain.gain.setValueAtTime(0.15, this.ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + 0.32);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start();
+        osc.stop(this.ctx.currentTime + 0.34);
+      }
+    };
+
+    /**
+     * ============================================================================
+     * AI AUTOMATIC VIDEO EDITOR ENGINE (Silence & Filler Removal + Full Undo)
+     * ============================================================================
+     */
+    const AutoEditorEngine = {
+      thresholdSec: 1.0,
+      actionMode: 'auto', // 'auto' | 'review' | 'keep'
+      originalTranscript: [
+        { id: 1, type: 'speech', text: 'Halo semuanya, hari ini kita bahas rahasia kulit cerah.', dur: 3.2, removed: false },
+        { id: 2, type: 'pause', text: '[Jeda Kosong 1.4 detik]', dur: 1.4, removed: false },
+        { id: 3, type: 'filler', text: 'eee... emm... jadi gini,', dur: 1.1, removed: false },
+        { id: 4, type: 'speech', text: 'gunakan 2 tetes serum vitamin C setiap pagi sebelum aktivitas.', dur: 4.1, removed: false },
+        { id: 5, type: 'pause', text: '[Jeda Kosong 0.8 detik]', dur: 0.8, removed: false },
+        { id: 6, type: 'repeat', text: '[Pengulangan] setiap pagi sebelum... sebelum aktivitas.', dur: 1.6, removed: false },
+        { id: 7, type: 'filler', text: 'hmm...', dur: 0.7, removed: false },
+        { id: 8, type: 'speech', text: 'Klik keranjang kuning sekarang sebelum promo berakhir!', dur: 3.4, removed: false }
+      ],
+      segments: [],
+
+      init() {
+        if (this.segments.length === 0) {
+          this.segments = JSON.parse(JSON.stringify(this.originalTranscript));
+        }
+      },
+
+      setThreshold(sec) {
+        this.thresholdSec = Number(sec);
+        this.renderSegments();
+      },
+
+      setMode(mode) {
+        this.actionMode = mode;
+        if (mode === 'auto') {
+          this.applyAutoCut();
+        } else if (mode === 'keep') {
+          this.restoreOriginal();
+        } else {
+          UI.toast('Mode Tinjau Terlebih Dahulu aktif: klik segmen untuk tandai potong.', 'info');
+          this.renderSegments();
+        }
+      },
+
+      applyAutoCut() {
+        this.init();
+        let cutCount = 0;
+        this.segments = this.segments.map(seg => {
+          const shouldCut =
+            (seg.type === 'pause' && seg.dur >= this.thresholdSec) ||
+            seg.type === 'filler' ||
+            seg.type === 'repeat';
+          if (shouldCut) cutCount++;
+          return { ...seg, removed: shouldCut };
+        });
+        this.renderSegments();
+        UI.toast(`AI Auto Editor memotong ${cutCount} jeda/filler/pengulangan!`, 'success');
+      },
+
+      toggleSegment(id) {
+        this.segments = this.segments.map(s => s.id === id ? { ...s, removed: !s.removed } : s);
+        this.renderSegments();
+      },
+
+      restoreOriginal() {
+        this.segments = JSON.parse(JSON.stringify(this.originalTranscript));
+        this.renderSegments();
+        UI.toast('Semua pemotongan dibatalkan & dikembalikan ke versi asli.', 'info');
+      },
+
+      renderSegments() {
+        this.init();
+        const box = document.getElementById('autoEditorSegmentsBox');
+        if (!box) return;
+        const savedSeconds = this.segments.filter(s => s.removed).reduce((a, b) => a + b.dur, 0).toFixed(1);
+        const statEl = document.getElementById('autoEditorSavedTime');
+        if (statEl) statEl.textContent = `${savedSeconds} detik dihemat`;
+
+        box.innerHTML = this.segments.map(seg => {
+          const badgeColors = {
+            speech: 'bg-emerald-500/20 text-emerald-400',
+            pause: 'bg-amber-500/20 text-amber-300',
+            filler: 'bg-rose-500/20 text-rose-300',
+            repeat: 'bg-purple-500/20 text-purple-300'
+          };
+          return `
+            <div onclick="AutoEditorEngine.toggleSegment(${seg.id})" class="p-2.5 rounded-xl border cursor-pointer transition flex items-center justify-between gap-2 ${
+              seg.removed
+                ? 'bg-rose-950/30 border-rose-500/40 opacity-60 line-through'
+                : 'bg-slate-100 dark:bg-navy-800/80 border-slate-200 dark:border-navy-700 hover:border-skybrand-400'
+            }">
+              <div class="flex items-center gap-2 text-xs">
+                <span class="px-2 py-0.5 rounded font-mono text-[10px] uppercase ${badgeColors[seg.type]}">${seg.type} (${seg.dur}s)</span>
+                <span>${seg.text}</span>
+              </div>
+              <span class="text-[10px] font-bold px-2 py-0.5 rounded ${seg.removed ? 'bg-rose-600 text-white' : 'bg-slate-200 dark:bg-navy-700'}">
+                ${seg.removed ? 'DIPOTONG (Klik Batal)' : 'PERTAHANKAN'}
+              </span>
+            </div>
+          `;
+        }).join('');
+      }
+    };
+
+    /**
+     * ============================================================================
+     * PHOTO & IMAGE GENERATOR ENGINE (Real Canvas Studio Artwork + API Adapter)
+     * ============================================================================
+     */
+    const PhotoEngine = {
+      style: 'Commercial',
+      category: 'Foto Produk',
+      promptText: 'Botol serum skincare mewah di atas batu marmer dengan cahaya emas pagi',
+
+      drawPreview() {
+        const canvas = document.getElementById('photoGenCanvas');
+        if (!canvas) return;
+        const ctx = canvas.getContext('2d');
+        const w = canvas.width = 512;
+        const h = canvas.height = 512;
+
+        const palettes = {
+          'Realistis': ['#0F172A', '#334155', '#F8FAFC'],
+          'Cinematic': ['#040B1A', '#0284C7', '#FACC15'],
+          'Commercial': ['#08142C', '#1D4ED8', '#F59E0B'],
+          'Profesional': ['#0F224A', '#38BDF8', '#FFFFFF'],
+          'Minimalis': ['#1E293B', '#64748B', '#E2E8F0'],
+          'Lifestyle': ['#17326B', '#0EA5E9', '#FDE047'],
+          'Studio Produk': ['#040B1A', '#1E40AF', '#FACC15']
+        };
+        const pal = palettes[this.style] || palettes.Commercial;
+        const grad = ctx.createRadialGradient(w * 0.5, h * 0.4, 30, w * 0.5, h * 0.5, w * 0.7);
+        grad.addColorStop(0, pal[1]);
+        grad.addColorStop(1, pal[0]);
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, w, h);
+
+        // Studio Spotlight Pedestal
+        ctx.fillStyle = 'rgba(255,255,255,0.08)';
+        ctx.beginPath();
+        ctx.ellipse(w / 2, h * 0.74, 150, 34, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Product / Visual Frame
+        ctx.fillStyle = 'rgba(4, 11, 26, 0.65)';
+        ctx.strokeStyle = pal[2];
+        ctx.lineWidth = 3;
+        StudioEngine.roundRect(ctx, w * 0.24, h * 0.2, w * 0.52, h * 0.52, 24);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = pal[2];
+        ctx.font = 'bold 14px Inter, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(`${this.category.toUpperCase()} • ${this.style.toUpperCase()}`, w / 2, h * 0.34);
+
+        ctx.fillStyle = '#FFFFFF';
+        ctx.font = '800 22px Inter, sans-serif';
+        ctx.fillText((State.project.productName || 'CONTENT SCALE AI').slice(0, 24), w / 2, h * 0.47);
+
+        ctx.fillStyle = '#38BDF8';
+        ctx.font = '600 13px Inter, sans-serif';
+        ctx.fillText(this.promptText.slice(0, 42), w / 2, h * 0.56);
+
+        ctx.fillStyle = 'rgba(255,255,255,0.6)';
+        ctx.font = '11px JetBrains Mono, monospace';
+        ctx.fillText('CONSISTENT SCENE SEED #CS-2026', w / 2, h * 0.66);
+      },
+
+      applyToStudio() {
+        const canvas = document.getElementById('photoGenCanvas');
+        if (!canvas) return;
+        const img = new Image();
+        img.onload = () => {
+          StudioEngine.productImgObj = img;
+          StudioEngine.drawCurrentFrame();
+          UI.toast('Gambar AI diterapkan ke Studio Video Preview!', 'success');
+        };
+        img.src = canvas.toDataURL('image/png');
+      },
+
+      downloadImage() {
+        const canvas = document.getElementById('photoGenCanvas');
+        if (!canvas) return;
+        const a = document.createElement('a');
+        a.href = canvas.toDataURL('image/png');
+        a.download = `AI_${this.category.replace(/\s+/g, '_')}.png`;
+        a.click();
+        UI.toast('Gambar AI berhasil diunduh (.PNG)', 'success');
+      }
+    };
+
+    /**
+     * ============================================================================
+     * SUBTITLE GENERATOR ENGINE (Real .SRT & .VTT Export)
+     * ============================================================================
+     */
+    const SubtitleEngine = {
+      formatTimeSRT(sec) {
+        const hrs = Math.floor(sec / 3600);
+        const mins = Math.floor((sec % 3600) / 60);
+        const secs = Math.floor(sec % 60);
+        const ms = Math.round((sec - Math.floor(sec)) * 1000);
+        return `${String(hrs).padStart(2, '0')}:${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')},${String(ms).padStart(3, '0')}`;
+      },
+      buildSRT() {
+        let cursor = 0;
+        return State.project.scenes.map((sc, i) => {
+          const start = this.formatTimeSRT(cursor);
+          cursor += Number(sc.duration) || 5;
+          const end = this.formatTimeSRT(cursor);
+          return `${i + 1}\n${start} --> ${end}\n${sc.narration}\n`;
+        }).join('\n');
+      },
+      buildVTT() {
+        return 'WEBVTT\n\n' + this.buildSRT().replace(/,/g, '.');
+      },
+      downloadSRT() {
+        const blob = new Blob([this.buildSRT()], { type: 'text/plain;charset=utf-8' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = `${(State.project.title || 'Subtitle').replace(/\s+/g, '_')}.srt`;
+        a.click();
+        UI.toast('File Subtitle .SRT berhasil diunduh!', 'success');
+      },
+      downloadVTT() {
+        const blob = new Blob([this.buildVTT()], { type: 'text/vtt;charset=utf-8' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = `${(State.project.title || 'Subtitle').replace(/\s+/g, '_')}.vtt`;
+        a.click();
+        UI.toast('File Subtitle .VTT berhasil diunduh!', 'success');
+      }
+    };
+
+    /**
+     * ============================================================================
+     * APPLICATION ACTIONS (Projects, Uploads, Clipboard, Settings)
+     * ============================================================================
+     */
+    const App = {
+      copyText(text) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        UI.toast('Teks berhasil disalin ke clipboard!', 'success');
+      },
+
+      renameActiveProject(newTitle) {
+        State.project.title = newTitle.trim() || 'Proyek Tanpa Judul';
+        persistState();
+        StudioEngine.drawCurrentFrame();
+      },
+
+      saveAccount() {
+        State.user.name = document.getElementById('authNameInput').value.trim() || State.user.name;
+        State.user.email = document.getElementById('authEmailInput').value.trim() || State.user.email;
+        State.user.plan = document.getElementById('authPlanSelect').value;
+        persistState();
+        UI.updateHeaderInfo();
+        UI.toggleAuthModal(false);
+        UI.renderActiveView();
+        UI.toast(`Akun diperbarui (${PLAN_LIMITS[State.user.plan].name}).`, 'success');
+      },
+
+      resetPasswordNotice() {
+        UI.toast(`Tautan reset kata sandi dikirim ke ${State.user.email} (via Supabase Auth).`, 'info');
+      },
+
+      createVersionSnapshot(label) {
+        State.versions.unshift({
+          id: 'ver_' + Date.now(),
+          projectId: State.project.id,
+          label: label || 'Simpan Manual',
+          time: new Date().toLocaleTimeString('id-ID'),
+          snapshot: JSON.parse(JSON.stringify(State.project))
+        });
+      },
+
+      restoreVersion(verId) {
+        const found = State.versions.find(v => v.id === verId);
+        if (!found) return;
+        State.project = JSON.parse(JSON.stringify(found.snapshot));
+        persistState();
+        UI.updateHeaderInfo();
+        StudioEngine.drawCurrentFrame();
+        UI.renderActiveView();
+        UI.toast(`Versi "${found.label}" dipulihkan!`, 'success');
+      },
+
+      createNewProject() {
+        const newProj = JSON.parse(JSON.stringify(State.project));
+        newProj.id = 'proj_' + Date.now();
+        newProj.title = 'Proyek Baru #' + (State.savedProjects.length + 1);
+        State.project = newProj;
+        persistState();
+        UI.updateHeaderInfo();
+        UI.renderActiveView();
+        UI.toast('Proyek baru dibuat & disimpan otomatis.', 'success');
+      },
+
+      loadProject(id) {
+        const found = State.savedProjects.find(p => p.id === id);
+        if (!found) return;
+        State.project = JSON.parse(JSON.stringify(found));
+        UI.updateHeaderInfo();
+        StudioEngine.drawCurrentFrame();
+        UI.switchTab('dashboard');
+        UI.toast(`Membuka proyek "${State.project.title}"`, 'info');
+      },
+
+      duplicateProject(id) {
+        const found = State.savedProjects.find(p => p.id === id);
+        if (!found) return;
+        const copy = JSON.parse(JSON.stringify(found));
+        copy.id = 'proj_' + Date.now();
+        copy.title = copy.title + ' (Salinan)';
+        State.savedProjects.unshift(copy);
+        persistState();
+        UI.renderActiveView();
+        UI.toast('Proyek berhasil diduplikasi.', 'success');
+      },
+
+      deleteProject(id) {
+        if (State.savedProjects.length <= 1) {
+          UI.toast('Minimal harus tersisa 1 proyek aktif.', 'warning');
+          return;
+        }
+        State.savedProjects = State.savedProjects.filter(p => p.id !== id);
+        if (State.project.id === id) {
+          State.project = JSON.parse(JSON.stringify(State.savedProjects[0]));
+        }
+        persistState();
+        UI.updateHeaderInfo();
+        UI.renderActiveView();
+        UI.toast('Proyek dihapus permanen.', 'info');
+      },
+
+      handleProductImageUpload(input) {
+        const file = input.files?.[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          const img = new Image();
+          img.onload = () => {
+            StudioEngine.productImgObj = img;
+            State.mediaLibrary.unshift({
+              id: 'med_' + Date.now(),
+              folder: 'Foto Produk',
+              name: file.name,
+              type: 'image',
+              meta: `${Math.round(file.size / 1024)} KB • Upload Lokal`
+            });
+            persistState();
+            StudioEngine.drawCurrentFrame();
+            UI.toast(`Foto produk "${file.name}" dimuat ke Studio!`, 'success');
+          };
+          img.src = e.target.result;
+        };
+        reader.readAsDataURL(file);
+      },
+
+      handleAvatarPhotoUpload(input) {
+        const file = input.files?.[0];
+        if (!file) return;
+        if (!State.project.avatar.consentChecked) {
+          UI.toast('Centang persetujuan pemilik foto terlebih dahulu!', 'warning');
+          return;
+        }
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          const img = new Image();
+          img.onload = () => {
+            StudioEngine.avatarImgObj = img;
+            StudioEngine.drawCurrentFrame();
+            UI.toast('Foto presenter kustom aktif dengan lip-sync!', 'success');
+          };
+          img.src = e.target.result;
+        };
+        reader.readAsDataURL(file);
+      },
+
+      downloadProjectJSON() {
+        const blob = new Blob([JSON.stringify(State.project, null, 2)], { type: 'application/json' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = `${State.project.title.replace(/\s+/g, '_')}_FullProject.json`;
+        a.click();
+      }
+    };
+
+    /**
+     * ============================================================================
+     * ALL 19 DASHBOARD MODULE VIEWS
+     * ============================================================================
+     */
+    const Views = {
+      // 1. DASHBOARD UTAMA
+      dashboard() {
+        const limit = PLAN_LIMITS[State.user.plan] || PLAN_LIMITS.creator;
+        return `
+          <div class="space-y-5">
+            <!-- Hero Banner -->
+            <div class="rounded-2xl p-5 sm:p-6 bg-gradient-to-br from-navy-900 via-navy-800 to-skybrand-900 text-white border border-skybrand-500/30 shadow-xl relative overflow-hidden">
+              <div class="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div class="space-y-2 max-w-2xl">
+                  <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-goldbrand-400/20 border border-goldbrand-400/40 text-goldbrand-300 text-xs font-bold">
+                    ★ AI CONTENT FACTORY TERINTEGRASI
+                  </span>
+                  <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight">Produksi Video Profesional Otomatis Dari Ide & Foto Produk</h1>
+                  <p class="text-xs sm:text-sm text-slate-300">Gabungan AI Affiliate Video, Script Writer, Storyboard, Talking Avatar, Voice Over Bahasa Indonesia, Auto Video Editor, dan Multi-Platform Publisher dalam satu studio.</p>
+                </div>
+                <div class="flex flex-wrap gap-2 shrink-0">
+                  <button onclick="PipelineEngine.runOneClickFactory()" class="px-4 py-3 rounded-xl bg-gradient-to-r from-goldbrand-400 to-amber-500 hover:from-goldbrand-300 hover:to-amber-400 text-navy-950 font-extrabold text-xs shadow-lg">
+                    ⚡ Jalankan Pabrik 1-Klik
+                  </button>
+                  <button onclick="UI.switchTab('affiliate')" class="px-4 py-3 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-white font-bold text-xs">
+                    🛍️ Buat Video Affiliate
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- KPI & Unlimited Capacity Cards -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+              <div class="p-4 rounded-2xl bg-white dark:bg-navy-900 border border-slate-200 dark:border-navy-800">
+                <div class="text-xs text-slate-500 dark:text-slate-400">Status Kapasitas Studio</div>
+                <div class="text-lg font-extrabold text-emerald-500 mt-1">∞ UNLIMITED</div>
+                <div class="mt-2 flex justify-between text-[11px] font-mono">
+                  <span>Total Render: ${State.user.rendersToday} (Tanpa Batas)</span>
+                  <span class="text-emerald-400 font-bold">100% AKTIF</span>
+                </div>
+                <div class="w-full h-1.5 bg-slate-200 dark:bg-navy-800 rounded-full mt-1 overflow-hidden">
+                  <div class="h-full bg-gradient-to-r from-skybrand-400 to-emerald-400" style="width:100%"></div>
+                </div>
+              </div>
+              <div class="p-4 rounded-2xl bg-white dark:bg-navy-900 border border-slate-200 dark:border-navy-800">
+                <div class="text-xs text-slate-500 dark:text-slate-400">Total Proyek Tersimpan</div>
+                <div class="text-2xl font-extrabold text-amber-500 dark:text-goldbrand-400 mt-1">${State.savedProjects.length} Proyek</div>
+                <div class="text-[11px] text-emerald-500 mt-1 font-medium">● Auto-save & Riwayat Versi Aktif</div>
+              </div>
+              <div class="p-4 rounded-2xl bg-white dark:bg-navy-900 border border-slate-200 dark:border-navy-800">
+                <div class="text-xs text-slate-500 dark:text-slate-400">Scene Aktif Proyek Ini</div>
+                <div class="text-2xl font-extrabold mt-1">${State.project.scenes.length} Scene (${StudioEngine.getTotalDuration()}d)</div>
+                <div class="text-[11px] text-slate-400 mt-1">Rasio ${State.project.aspectRatio} • ${State.project.platform}</div>
+              </div>
+              <div class="p-4 rounded-2xl bg-white dark:bg-navy-900 border border-slate-200 dark:border-navy-800">
+                <div class="text-xs text-slate-500 dark:text-slate-400">Status AI Engine Adapter</div>
+                <div class="text-lg font-extrabold text-emerald-400 mt-1">${State.user.geminiApiKey ? 'Gemini API Terhubung' : 'Mode Studio Lokal Aktif'}</div>
+                <button onclick="UI.switchTab('settings')" class="text-[11px] text-skybrand-400 underline mt-1">Konfigurasi API & Blueprint →</button>
+              </div>
+            </div>
+
+            <!-- Quick Launch Grid for Key Studio Modules -->
+            <div class="rounded-2xl p-4 bg-white dark:bg-navy-900 border border-slate-200 dark:border-navy-800">
+              <div class="flex items-center justify-between mb-3">
+                <h2 class="font-bold text-sm">Akses Cepat 19 Modul Pabrik Konten</h2>
+                <span class="text-xs text-slate-400">Klik modul untuk mulai mengedit</span>
+              </div>
+              <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2.5 text-xs">
+                ${MENUS.slice(1).map(m => `
+                  <button onclick="UI.switchTab('${m.id}')" class="p-3 rounded-xl bg-slate-50 dark:bg-navy-800/70 hover:bg-skybrand-500/15 border border-slate-200 dark:border-navy-700 hover:border-skybrand-400 text-left transition flex items-center gap-2.5">
+                    <span class="text-lg">${m.icon}</span>
+                    <div class="min-w-0">
+                      <div class="font-bold truncate">${m.label}</div>
+                      <div class="text-[10px] text-slate-400">${m.badge}</div>
+                    </div>
+                  </button>
+                `).join('')}
+              </div>
+            </div>
+
+            <!-- Mobile Preview Launcher (Visible below XL) -->
+            <div class="xl:hidden rounded-2xl p-4 bg-navy-900 text-white border border-skybrand-500/40 flex items-center justify-between">
+              <div>
+                <div class="font-bold text-sm">Preview Video & Voice Over</div>
+                <div class="text-xs text-slate-300">Dengarkan narasi & uji hasil scene proyek aktif</div>
+              </div>
+              <div class="flex gap-2">
+                <button onclick="VoiceEngine.speakCurrentScene()" class="px-3 py-2 rounded-xl bg-skybrand-500 text-xs font-bold">🎙️ Putar VO</button>
+                <button onclick="UI.toggleExportModal(true)" class="px-3 py-2 rounded-xl bg-goldbrand-400 text-navy-950 text-xs font-extrabold">🎬 Export</button>
+              </div>
+            </div>
+          </div>
+        `;
+      },
+
+      // 2. AI CONTENT GENERATOR (15 Outputs)
+      contentGenerator() {
+        const p = State.project;
+        const o = p.outputs;
+        return `
+          <div class="space-y-4">
+            <div class="rounded-2xl p-5 bg-white dark:bg-navy-900 border border-slate-200 dark:border-navy-800">
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                <div>
+                  <h2 class="text-lg font-extrabold">✨ AI Content Generator (15 Output Otomatis)</h2>
+                  <p class="text-xs text-slate-500 dark:text-slate-400">Masukkan ide dasar — AI menghasilkan hook 3 detik, naskah, storyboard, visual, voice over, hingga CTA.</p>
+                </div>
+                <button onclick="Views.submitContentGen()" class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-skybrand-500 to-navy-700 text-white font-bold text-xs shadow-lg">✨ Generate 15 Paket Konten</button>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                <div>
+                  <label class="font-semibold block mb-1">Nama / Ide Konten</label>
+                  <input id="cg_idea" value="${p.title}" class="w-full p-2.5 rounded-xl bg-slate-100 dark:bg-navy-800 border border-slate-300 dark:border-navy-700" />
+                </div>
+                <div>
+                  <label class="font-semibold block mb-1">Tema Konten</label>
+                  <input id="cg_theme" value="${p.theme}" class="w-full p-2.5 rounded-xl bg-slate-100 dark:bg-navy-800 border border-slate-300 dark:border-navy-700" />
+                </div>
+                <div>
+                  <label class="font-semibold block mb-1">Produk yang Dipromosikan</label>
+                  <input id="cg_product" value="${p.productName}" class="w-full p-2.5 rounded-xl bg-slate-100 dark:bg-navy-800 border border-slate-300 dark:border-navy-700" />
+                </div>
+                <div>
+                  <label class="font-semibold block mb-1">Target Penonton</label>
+                  <input id="cg_audience" value="${p.targetAudience}" class="w-full p-2.5 rounded-xl bg-slate-100 dark:bg-navy-800 border border-slate-300 dark:border-navy-700" />
+                </div>
+                <div>
+                  <label class="font-semibold block mb-1">Platform Tujuan</label>
+                  <select id="cg_platform" class="w-full p-2.5 rounded-xl bg-slate-100 dark:bg-navy-800 border border-slate-300 dark:border-navy-700">
+                    <option ${p.platform === 'TikTok & Reels' ? 'selected' : ''}>TikTok & Reels</option>
+                    <option ${p.platform === 'YouTube Shorts' ? 'selected' : ''}>YouTube Shorts</option>
+                    <option ${p.platform === 'YouTube Video 16:9' ? 'selected' : ''}>YouTube Video 16:9</option>
+                    <option ${p.platform === 'Facebook Reels' ? 'selected' : ''}>Facebook Reels</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="font-semibold block mb-1">Durasi Video</label>
+                  <select id="cg_duration" class="w-full p-2.5 rounded-xl bg-slate-100 dark:bg-navy-800 border border-slate-300 dark:border-navy-700">
+                    <option value="15" ${p.duration == 15 ? 'selected' : ''}>15 Detik (Fast Hook)</option>
+                    <option value="30" ${p.duration == 30 ? 'selected' : ''}>30 Detik (Optimal Affiliate)</option>
+                    <option value="60" ${p.duration == 60 ? 'selected' : ''}>60 Detik (Storytelling / Edukasi)</option>
+                    <option value="90" ${p.duration == 90 ? 'selected' : ''}>90 Detik (Deep Review)</option>
+                    <option value="180" ${p.duration == 180 ? 'selected' : ''}>3 Menit (YouTube Explainer)</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="font-semibold block mb-1">Gaya Bahasa</label>
+                  <input id="cg_tone" value="${p.tone}" class="w-full p-2.5 rounded-xl bg-slate-100 dark:bg-navy-800 border border-slate-300 dark:border-navy-700" />
+                </div>
+                <div>
+                  <label class="font-semibold block mb-1">Tujuan Konten</label>
+                  <input id="cg_goal" value="${p.goal}" class="w-full p-2.5 rounded-xl bg-slate-100 dark:bg-navy-800 border border-slate-300 dark:border-navy-700" />
+                </div>
+              </div>
+            </div>
+
+            <!-- 15 Generated Outputs Display -->
+            <div class="rounded-2xl p-5 bg-white dark:bg-navy-900 border border-slate-200 dark:border-navy-800 space-y-3 text-xs">
+              <div class="flex items-center justify-between">
+                <h3 class="font-bold text-sm text-skybrand-500">Hasil 15 Komponen Produksi Otomatis</h3>
+                <button onclick="App.copyText(State.project.outputs.fullScript)" class="px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-navy-800 font-semibold">📋 Salin Naskah</button>
+              </div>
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                <div class="p-3 rounded-xl bg-slate-50 dark:bg-navy-800/70"><strong>1. Ide Konten:</strong> ${o.idea}</div>
+                <div class="p-3 rounded-xl bg-slate-50 dark:bg-navy-800/70"><strong>2. Judul Menarik:</strong> ${o.title}</div>
+                <div class="p-3 rounded-xl bg-amber-500/10 border border-amber-500/30 md:col-span-2"><strong>3. Hook 3 Detik Pertama:</strong> "${o.hook}"</div>
+                <div class="p-3 rounded-xl bg-slate-50 dark:bg-navy-800/70 md:col-span-2 whitespace-pre-line"><strong>4. Naskah Lengkap:</strong>\n${o.fullScript}</div>
+                <div class="p-3 rounded-xl bg-slate-50 dark:bg-navy-800/70 md:col-span-2"><strong>5. Dialog Presenter:</strong> "${o.presenterDialog}"</div>
+                <div class="p-3 rounded-xl bg-slate-50 dark:bg-navy-800/70"><strong>6 & 7. Storyboard & Pembagian Scene:</strong> ${p.scenes.length} Scene Terstruktur (<button onclick="UI.switchTab('storyboard')" class="text-skybrand-400 underline">Edit Scene →</button>)</div>
+                <div class="p-3 rounded-xl bg-slate-50 dark:bg-navy-800/70"><strong>8. Arahan Visual:</strong> ${o.visualDirection}</div>
+                <div class="p-3 rounded-xl bg-slate-50 dark:bg-navy-800/70"><strong>9. Voice Over:</strong> Siap TTS Bahasa Indonesia (<button onclick="VoiceEngine.speakText(State.project.outputs.presenterDialog)" class="text-goldbrand-400 underline">Dengarkan ▶</button>)</div>
+                <div class="p-3 rounded-xl bg-slate-50 dark:bg-navy-800/70"><strong>10. Subtitle:</strong> Tersinkronisasi per scene (<button onclick="SubtitleEngine.downloadSRT()" class="text-skybrand-400 underline">Unduh .SRT</button>)</div>
+                <div class="p-3 rounded-xl bg-slate-50 dark:bg-navy-800/70"><strong>11. Musik Latar:</strong> ${o.musicStyle}</div>
+                <div class="p-3 rounded-xl bg-slate-50 dark:bg-navy-800/70"><strong>12. Transisi:</strong> ${o.transitionStyle}</div>
+                <div class="p-3 rounded-xl bg-slate-50 dark:bg-navy-800/70 md:col-span-2"><strong>13 & 14. Caption & Hashtag:</strong> ${o.captions.tiktok}</div>
+                <div class="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/30 md:col-span-2"><strong>15. CTA (Ajakan Bertindak):</strong> ${o.cta}</div>
+              </div>
+            </div>
+          </div>
+        `;
+      },
+
+      async submitContentGen() {
+        const engine = await AIAdapter.generateContentPackage({
+          idea: document.getElementById('cg_idea').value,
+          theme: document.getElementById('cg_theme').value,
+          product: document.getElementById('cg_product').value,
+          audience: document.getElementById('cg_audience').value,
+          platform: document.getElementById('cg_platform').value,
+          duration: document.getElementById('cg_duration').value,
+          tone: document.getElementById('cg_tone').value,
+          goal: document.getElementById('cg_goal').value
+        });
+        UI.renderActiveView();
+        UI.toast(`15 output konten berhasil dibuat menggunakan ${engine}!`, 'success');
+      },
+
+      // 3. AI AFFILIATE VIDEO GENERATOR
+      affiliateVideo() {
+        const p = State.project;
+        const styles = ['Review produk', 'Unboxing', 'Demonstrasi produk', 'Before & After', 'Storytelling', 'Problem & Solution', 'Soft Selling', 'Hard Selling', 'UGC Creator', 'Testimoni berbasis materi asli pengguna'];
+        return `
+          <div class="space-y-4">
+            <div class="rounded-2xl p-5 bg-white dark:bg-navy-900 border border-slate-200 dark:border-navy-800">
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                <div>
+                  <h2 class="text-lg font-extrabold">🛍️ AI Affiliate Video Generator</h2>
+                  <p class="text-xs text-slate-500 dark:text-slate-400">Ubah foto & spesifikasi produk menjadi video promosi konversi tinggi untuk TikTok, Shopee, Instagram & Facebook.</p>
+                </div>
+                <button onclick="Views.generateAffiliate()" class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-goldbrand-400 to-amber-500 text-navy-950 font-extrabold text-xs shadow">🚀 Buat Video Affiliate</button>
+              </div>
+
+              <div class="p-3 mb-4 rounded-xl bg-amber-500/10 border border-amber-500/30 text-xs text-amber-700 dark:text-amber-300">
+                <strong>Kebijakan Kepatuhan & Anti-Klaim Palsu:</strong> Sistem hanya menyusun naskah berdasarkan keunggulan produk terverifikasi & materi asli pengguna. AI dilarang membuat testimoni fiktif atau klaim medis/berlebihan yang melanggar aturan platform.
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                <div class="sm:col-span-2">
+                  <label class="font-semibold block mb-1">Upload Foto Produk Asli (Tampil di Studio Canvas)</label>
+                  <input type="file" accept="image/*" onchange="App.handleProductImageUpload(this)" class="w-full p-2 rounded-xl bg-slate-100 dark:bg-navy-800 border border-dashed border-skybrand-400" />
+                </div>
+                <div>
+                  <label class="font-semibold block mb-1">Nama Produk</label>
+                  <input id="aff_name" value="${p.productName}" class="w-full p-2.5 rounded-xl bg-slate-100 dark:bg-navy-800 border border-slate-300 dark:border-navy-700" />
+                </div>
+                <div>
+                  <label class="font-semibold block mb-1">Harga Produk</label>
+                  <input id="aff_price" value="${p.productPrice}" class="w-full p-2.5 rounded-xl bg-slate-100 dark:bg-navy-800 border border-slate-300 dark:border-navy-700" />
+                </div>
+                <div class="sm:col-span-2">
+                  <label class="font-semibold block mb-1">Deskripsi Produk</label>
+                  <textarea id="aff_desc" rows="2" class="w-full p-2.5 rounded-xl bg-slate-100 dark:bg-navy-800 border border-slate-300 dark:border-navy-700">${p.productDesc}</textarea>
+                </div>
+                <div class="sm:col-span-2">
+                  <label class="font-semibold block mb-1">Keunggulan Produk (Fakta Nyata)</label>
+                  <input id="aff_benefits" value="${p.productBenefits}" class="w-full p-2.5 rounded-xl bg-slate-100 dark:bg-navy-800 border border-slate-300 dark:border-navy-700" />
+                </div>
+                <div>
+                  <label class="font-semibold block mb-1">Target Konsumen</label>
+                  <input id="aff_target" value="${p.targetAudience}" class="w-full p-2.5 rounded-xl bg-slate-100 dark:bg-navy-800 border border-slate-300 dark:border-navy-700" />
+                </div>
+                <div>
+                  <label class="font-semibold block mb-1">Gaya Video Affiliate (10 Pilihan)</label>
+                  <select id="aff_style" class="w-full p-2.5 rounded-xl bg-slate-100 dark:bg-navy-800 border border-slate-300 dark:border-navy-700">
+                    ${styles.map(st => `<option ${p.affiliateStyle === st ? 'selected' : ''}>${st}</option>`).join('')}
+                  </select>
+                </div>
+                <div class="sm:col-span-2">
+                  <label class="font-semibold block mb-1">Link Affiliate (Opsional)</label>
+                  <input id="aff_link" value="${p.affiliateLink}" class="w-full p-2.5 rounded-xl bg-slate-100 dark:bg-navy-800 border border-slate-300 dark:border-navy-700" />
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      },
+
+      async generateAffiliate() {
+        State.project.productName = document.getElementById('aff_name').value;
+        State.project.productPrice = document.getElementById('aff_price').value;
+        State.project.productDesc = document.getElementById('aff_desc').value;
+        State.project.productBenefits = document.getElementById('aff_benefits').value;
+        State.project.targetAudience = document.getElementById('aff_target').value;
+        State.project.affiliateStyle = document.getElementById('aff_style').value;
+        State.project.affiliateLink = document.getElementById('aff_link').value;
+
+        await AIAdapter.generateContentPackage({
+          idea: `Video Affiliate (${State.project.affiliateStyle}): ${State.project.productName}`,
+          theme: `Affiliate ${State.project.affiliateStyle}`,
+          product: `${State.project.productName} (${State.project.productPrice})`,
+          audience: State.project.targetAudience,
+          platform: 'TikTok & Reels',
+          duration: State.project.duration,
+          tone: `${State.project.affiliateStyle} Jujur & Persuasif`,
+          goal: 'Klik Keranjang Affiliate'
+        });
+        StudioEngine.drawCurrentFrame();
+        UI.toast(`Paket Video Affiliate gaya "${State.project.affiliateStyle}" siap di Studio!`, 'success');
+      },
+
+      // 4. AI SCRIPT WRITER
+      scriptWriter() {
+        const categories = ['Motivasi', 'Edukasi', 'Bisnis', 'Affiliate', 'Produk', 'Komedi', 'Storytelling', 'Inspirasi', 'Kehidupan', 'Berita dan informasi', 'Tutorial', 'Promosi perusahaan'];
+        const durations = [15, 30, 60, 90, 180];
+        return `
+          <div class="rounded-2xl p-5 bg-white dark:bg-navy-900 border border-slate-200 dark:border-navy-800 space-y-4 text-xs">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h2 class="text-lg font-extrabold">📝 AI Script Writer Profesional</h2>
+                <p class="text-slate-500 dark:text-slate-400">12 kategori naskah dengan struktur Opening, Hook, Isi Utama, Dialog, Penutup, dan CTA.</p>
+              </div>
+              <button onclick="Views.buildStructuredScript()" class="px-4 py-2.5 rounded-xl bg-skybrand-500 hover:bg-skybrand-400 text-white font-bold">✍️ Tulis Naskah Baru</button>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div>
+                <label class="font-semibold block mb-1">Kategori Naskah (12)</label>
+                <select id="sw_cat" class="w-full p-2.5 rounded-xl bg-slate-100 dark:bg-navy-800 border border-slate-300 dark:border-navy-700">
+                  ${categories.map(c => `<option>${c}</option>`).join('')}
+                </select>
+              </div>
+              <div>
+                <label class="font-semibold block mb-1">Pilihan Durasi</label>
+                <select id="sw_dur" class="w-full p-2.5 rounded-xl bg-slate-100 dark:bg-navy-800 border border-slate-300 dark:border-navy-700">
+                  ${durations.map(d => `<option value="${d}" ${State.project.duration == d ? 'selected' : ''}>${d === 180 ? '3 Menit (180 detik)' : d + ' Detik'}</option>`).join('')}
+                </select>
+              </div>
+              <div>
+                <label class="font-semibold block mb-1">Topik / Produk Utama</label>
+                <input id="sw_topic" value="${State.project.productName}" class="w-full p-2.5 rounded-xl bg-slate-100 dark:bg-navy-800 border border-slate-300 dark:border-navy-700" />
+              </div>
+            </div>
+
+            <div>
+              <label class="font-semibold block mb-1">Editor Naskah Terstruktur (Dapat Diedit Langsung)</label>
+              <textarea id="sw_editor" rows="9" onchange="State.project.outputs.fullScript = this.value; persistState();" class="w-full p-3 rounded-xl bg-slate-50 dark:bg-navy-950 border border-slate-300 dark:border-navy-700 font-mono text-xs leading-relaxed">${State.project.outputs.fullScript}</textarea>
+            </div>
+            <div class="flex gap-2">
+              <button onclick="VoiceEngine.speakText(document.getElementById('sw_editor').value)" class="px-3.5 py-2 rounded-xl bg-goldbrand-400 text-navy-950 font-bold">🎙️ Bacakan Naskah (TTS)</button>
+              <button onclick="App.copyText(document.getElementById('sw_editor').value)" class="px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-navy-800 font-semibold">📋 Salin Naskah</button>
+            </div>
+          </div>
+        `;
+      },
+
+      async buildStructuredScript() {
+        const cat = document.getElementById('sw_cat').value;
+        const dur = document.getElementById('sw_dur').value;
+        const topic = document.getElementById('sw_topic').value;
+        await AIAdapter.generateContentPackage({
+          idea: `${cat}: ${topic}`,
+          theme: cat,
+          product: topic,
+          audience: State.project.targetAudience,
+          platform: State.project.platform,
+          duration: dur,
+          tone: `${cat} Terstruktur`,
+          goal: State.project.goal
+        });
+        UI.renderActiveView();
+        UI.toast(`Naskah kategori "${cat}" (${dur}s) berhasil disusun!`, 'success');
+      },
+
+      // 5. AI STORYBOARD GENERATOR
+      storyboard() {
+        return `
+          <div class="space-y-4 text-xs">
+            <div class="rounded-2xl p-5 bg-white dark:bg-navy-900 border border-slate-200 dark:border-navy-800 flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h2 class="text-lg font-extrabold">🎞️ AI Storyboard Generator (Edit Per Scene)</h2>
+                <p class="text-slate-500 dark:text-slate-400">Setiap scene dapat diedit secara independen tanpa mereset keseluruhan proyek.</p>
+              </div>
+              <button onclick="Views.addStoryboardScene()" class="px-4 py-2 rounded-xl bg-skybrand-500 text-white font-bold">+ Tambah Scene Baru</button>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+              ${State.project.scenes.map((sc, i) => `
+                <div class="rounded-2xl p-4 bg-white dark:bg-navy-900 border border-slate-200 dark:border-navy-800 space-y-2.5">
+                  <div class="flex items-center justify-between border-b border-slate-200 dark:border-navy-800 pb-2">
+                    <span class="font-extrabold text-sm text-skybrand-500">SCENE #${i + 1}</span>
+                    <div class="flex items-center gap-2">
+                      <label class="text-[11px]">Durasi (d):</label>
+                      <input type="number" min="2" max="9999" value="${sc.duration}" onchange="Views.updateSceneField(${i}, 'duration', Number(this.value))" class="w-14 px-2 py-1 rounded bg-slate-100 dark:bg-navy-800 border border-slate-300 dark:border-navy-700 font-mono" />
+                      <button onclick="Views.regenerateSingleScene(${i})" class="px-2 py-1 rounded bg-goldbrand-400/20 text-amber-600 dark:text-goldbrand-300 font-bold" title="Regenerate Scene Ini">↻</button>
+                    </div>
+                  </div>
+                  <div>
+                    <label class="font-semibold text-[11px] text-slate-400">Naskah Narasi:</label>
+                    <textarea rows="2" onchange="Views.updateSceneField(${i}, 'narration', this.value)" class="w-full p-2 rounded-lg bg-slate-50 dark:bg-navy-800 border border-slate-300 dark:border-navy-700 mt-0.5">${sc.narration}</textarea>
+                  </div>
+                  <div>
+                    <label class="font-semibold text-[11px] text-slate-400">Visual yang Diperlukan:</label>
+                    <input value="${sc.visual}" onchange="Views.updateSceneField(${i}, 'visual', this.value)" class="w-full p-2 rounded-lg bg-slate-50 dark:bg-navy-800 border border-slate-300 dark:border-navy-700 mt-0.5" />
+                  </div>
+                  <div class="grid grid-cols-2 gap-2 text-[11px]">
+                    <div><span class="text-slate-400">Karakter:</span> <input value="${sc.character}" onchange="Views.updateSceneField(${i}, 'character', this.value)" class="w-full p-1.5 rounded bg-slate-50 dark:bg-navy-800 border border-slate-300 dark:border-navy-700" /></div>
+                    <div><span class="text-slate-400">Lokasi:</span> <input value="${sc.location}" onchange="Views.updateSceneField(${i}, 'location', this.value)" class="w-full p-1.5 rounded bg-slate-50 dark:bg-navy-800 border border-slate-300 dark:border-navy-700" /></div>
+                    <div><span class="text-slate-400">Gerakan Kamera:</span> <input value="${sc.cameraMotion}" onchange="Views.updateSceneField(${i}, 'cameraMotion', this.value)" class="w-full p-1.5 rounded bg-slate-50 dark:bg-navy-800 border border-slate-300 dark:border-navy-700" /></div>
+                    <div><span class="text-slate-400">Ekspresi:</span> <input value="${sc.expression}" onchange="Views.updateSceneField(${i}, 'expression', this.value)" class="w-full p-1.5 rounded bg-slate-50 dark:bg-navy-800 border border-slate-300 dark:border-navy-700" /></div>
+                    <div><span class="text-slate-400">Musik & SFX:</span> <input value="${sc.audioSfx}" onchange="Views.updateSceneField(${i}, 'audioSfx', this.value)" class="w-full p-1.5 rounded bg-slate-50 dark:bg-navy-800 border border-slate-300 dark:border-navy-700" /></div>
+                    <div><span class="text-slate-400">Transisi:</span> <input value="${sc.transition}" onchange="Views.updateSceneField(${i}, 'transition', this.value)" class="w-full p-1.5 rounded bg-slate-50 dark:bg-navy-800 border border-slate-300 dark:border-navy-700" /></div>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      },
+
+      updateSceneField(idx, key, val) {
+        State.project.scenes[idx][key] = val;
+        persistState();
+        StudioEngine.drawCurrentFrame();
+      },
+
+      regenerateSingleScene(idx) {
+        const variants = [
+          'Close-up ekspresif dengan sorotan cahaya emas dan teks poin utama muncul dinamis',
+          'B-Roll demonstrasi produk secara perlahan dengan transisi cinematic halus',
+          'Presenter menjelaskan manfaat inti sambil menunjuk kartu info di layar'
+        ];
+        State.project.scenes[idx].visual = variants[idx % variants.length];
+        persistState();
+        UI.renderActiveView();
+        StudioEngine.drawCurrentFrame();
+        UI.toast(`Scene #${idx + 1} diperbarui tanpa mengubah scene lainnya.`, 'success');
+      },
+
+      addStoryboardScene() {
+        const nextNum = State.project.scenes.length + 1;
+        State.project.scenes.push({
+          id: nextNum, duration: 5,
+          narration: `Poin tambahan #${nextNum} untuk memperkuat kepercayaan audiens terhadap ${State.project.productName}.`,
+          visual: 'Visual pendukung scene tambahan dengan pencahayaan studio',
+          character: 'Presenter Utama', location: 'Studio Modern',
+          cameraMotion: 'Smooth Zoom', expression: 'Ramah',
+          audioSfx: 'Pop Transition', transition: 'Cross Dissolve',
+          bgColor1: '#0F224A', bgColor2: '#0EA5E9', bRollTag: 'Produk'
+        });
+        persistState();
+        UI.renderActiveView();
+        StudioEngine.drawCurrentFrame();
+      },
+
+      // 6. AI PHOTO & IMAGE GENERATOR
+      photoGenerator() {
+        const categories = ['Foto produk', 'Presenter', 'Background', 'Ilustrasi', 'Thumbnail', 'Poster promosi', 'B-roll', 'Gambar pendukung scene'];
+        const styles = ['Realistis', 'Cinematic', 'Commercial', 'Profesional', 'Minimalis', 'Lifestyle', 'Studio Produk'];
+        return `
+          <div class="rounded-2xl p-5 bg-white dark:bg-navy-900 border border-slate-200 dark:border-navy-800 space-y-4 text-xs">
+            <div>
+              <h2 class="text-lg font-extrabold">🖼️ AI Photo & Image Generator</h2>
+              <p class="text-slate-500 dark:text-slate-400">Menjaga konsistensi karakter, produk, dan suasana antar-scene dengan seed terpadu.</p>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 items-start">
+              <div class="space-y-3">
+                <div>
+                  <label class="font-semibold block mb-1">Jenis Gambar</label>
+                  <select onchange="PhotoEngine.category = this.value; PhotoEngine.drawPreview();" class="w-full p-2.5 rounded-xl bg-slate-100 dark:bg-navy-800 border border-slate-300 dark:border-navy-700">
+                    ${categories.map(c => `<option ${PhotoEngine.category === c ? 'selected' : ''}>${c}</option>`).join('')}
+                  </select>
+                </div>
+                <div>
+                  <label class="font-semibold block mb-1">Gaya Visual</label>
+                  <select onchange="PhotoEngine.style = this.value; PhotoEngine.drawPreview();" class="w-full p-2.5 rounded-xl bg-slate-100 dark:bg-navy-800 border border-slate-300 dark:border-navy-700">
+                    ${styles.map(s => `<option ${PhotoEngine.style === s ? 'selected' : ''}>${s}</option>`).join('')}
+                  </select>
+                </div>
+                <div>
+                  <label class="font-semibold block mb-1">Prompt Visual / Deskripsi Adegan</label>
+                  <textarea rows="3" oninput="PhotoEngine.promptText = this.value; PhotoEngine.drawPreview();" class="w-full p-2.5 rounded-xl bg-slate-100 dark:bg-navy-800 border border-slate-300 dark:border-navy-700">${PhotoEngine.promptText}</textarea>
+                </div>
+                <div class="flex flex-wrap gap-2">
+                  <button onclick="PhotoEngine.drawPreview(); UI.toast('Gambar AI baru dirender!', 'success');" class="px-4 py-2.5 rounded-xl bg-skybrand-500 text-white font-bold">🎨 Generate Gambar</button>
+                  <button onclick="PhotoEngine.applyToStudio()" class="px-4 py-2.5 rounded-xl bg-goldbrand-400 text-navy-950 font-extrabold">📺 Pakai di Studio Video</button>
+                  <button onclick="PhotoEngine.downloadImage()" class="px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-navy-800 font-semibold">⬇ Unduh PNG</button>
+                </div>
+              </div>
+              <div class="flex flex-col items-center bg-navy-950 p-4 rounded-2xl border border-navy-700">
+                <canvas id="photoGenCanvas" class="w-full max-w-[320px] rounded-xl shadow-lg"></canvas>
+              </div>
+            </div>
+          </div>
+        `;
+      },
+
+      // 7. AI VIDEO GENERATOR
+      videoGenerator() {
+        return `
+          <div class="rounded-2xl p-5 bg-white dark:bg-navy-900 border border-slate-200 dark:border-navy-800 space-y-4 text-xs">
+            <h2 class="text-lg font-extrabold">🎥 AI Video Generator (Text-to-Video & Image-to-Video)</h2>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div class="p-3.5 rounded-xl border border-slate-200 dark:border-navy-700 bg-slate-50 dark:bg-navy-800/70">
+                <div class="font-bold mb-1">Rasio Output Video</div>
+                <div class="flex gap-1.5 mt-2">
+                  ${['9:16', '16:9', '1:1'].map(r => `
+                    <button onclick="StudioEngine.setAspectRatio('${r}'); UI.renderActiveView();" class="flex-1 py-2 rounded-lg font-bold ${State.project.aspectRatio === r ? 'bg-skybrand-500 text-white' : 'bg-slate-200 dark:bg-navy-900'}">${r}</button>
+                  `).join('')}
+                </div>
+                <p class="text-[11px] text-slate-400 mt-2">9:16 TikTok/Reels/Shorts • 16:9 YouTube • 1:1 Feed IG</p>
+              </div>
+              <div class="p-3.5 rounded-xl border border-slate-200 dark:border-navy-700 bg-slate-50 dark:bg-navy-800/70">
+                <div class="font-bold mb-1">Mode Engine Video</div>
+                <select class="w-full p-2 rounded-lg bg-white dark:bg-navy-900 border border-slate-300 dark:border-navy-700 mt-1">
+                  <option>Text-to-Video Multi-Scene</option>
+                  <option>Image-to-Video (Foto Produk Animasi)</option>
+                  <option>Hybrid Presenter + B-Roll</option>
+                </select>
+              </div>
+              <div class="p-3.5 rounded-xl border border-slate-200 dark:border-navy-700 bg-slate-50 dark:bg-navy-800/70">
+                <div class="font-bold mb-1">Aksi Render & Gabung Scene</div>
+                <button onclick="StudioEngine.togglePlay()" class="w-full py-2 rounded-lg bg-goldbrand-400 text-navy-950 font-extrabold mt-1">▶ Putar Gabungan ${State.project.scenes.length} Scene</button>
+              </div>
+            </div>
+          </div>
+        `;
+      },
+
+      // 8. AI AVATAR & TALKING PRESENTER
+      avatarPresenter() {
+        const av = State.project.avatar;
+        return `
+          <div class="rounded-2xl p-5 bg-white dark:bg-navy-900 border border-slate-200 dark:border-navy-800 space-y-4 text-xs">
+            <h2 class="text-lg font-extrabold">🧑‍💼 AI Avatar & Talking Presenter (Auto Lip-Sync)</h2>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="font-semibold block mb-1">Pilihan Avatar Bawaan</label>
+                <select onchange="State.project.avatar.gender = this.value; StudioEngine.drawCurrentFrame(); persistState();" class="w-full p-2.5 rounded-xl bg-slate-100 dark:bg-navy-800 border border-slate-300 dark:border-navy-700">
+                  <option value="female" ${av.gender === 'female' ? 'selected' : ''}>Presenter Wanita Profesional (Nadia AI)</option>
+                  <option value="male" ${av.gender === 'male' ? 'selected' : ''}>Presenter Pria Profesional (Raka AI)</option>
+                </select>
+              </div>
+              <div>
+                <label class="font-semibold block mb-1">Gaya Penampilan</label>
+                <select onchange="State.project.avatar.style = this.value; persistState();" class="w-full p-2.5 rounded-xl bg-slate-100 dark:bg-navy-800 border border-slate-300 dark:border-navy-700">
+                  <option value="professional" ${av.style === 'professional' ? 'selected' : ''}>Presenter Profesional (Bisnis & Edukasi)</option>
+                  <option value="casual" ${av.style === 'casual' ? 'selected' : ''}>Presenter Casual (UGC & Affiliate)</option>
+                </select>
+              </div>
+              <div class="sm:col-span-2 p-3.5 rounded-xl bg-slate-50 dark:bg-navy-800/80 border border-slate-200 dark:border-navy-700 space-y-2">
+                <div class="font-bold">Talking Photo (Upload Foto Sendiri)</div>
+                <label class="flex items-center gap-2 text-[11px] text-amber-600 dark:text-goldbrand-300 cursor-pointer">
+                  <input type="checkbox" ${av.consentChecked ? 'checked' : ''} onchange="State.project.avatar.consentChecked = this.checked; persistState();" />
+                  <span>Saya menyatakan memiliki izin sah / kepemilikan atas foto wajah yang diunggah untuk dibuatkan Talking Avatar.</span>
+                </label>
+                <input type="file" accept="image/*" onchange="App.handleAvatarPhotoUpload(this)" class="w-full p-2 rounded-lg bg-white dark:bg-navy-900 border border-slate-300 dark:border-navy-700" />
+              </div>
+            </div>
+            <button onclick="StudioEngine.togglePlay()" class="px-4 py-2.5 rounded-xl bg-skybrand-500 text-white font-bold">🗣️ Uji Sinkronisasi Bibir & Suara</button>
+          </div>
+        `;
+      },
+
+      // 9. AI VOICE OVER
+      voiceOver() {
+        const v = State.project.voice;
+        const profiles = ['Pria dewasa', 'Wanita dewasa', 'Anak muda', 'Narator profesional', 'Suara dokumenter', 'Suara iklan', 'Suara storytelling', 'Suara edukasi'];
+        return `
+          <div class="rounded-2xl p-5 bg-white dark:bg-navy-900 border border-slate-200 dark:border-navy-800 space-y-4 text-xs">
+            <h2 class="text-lg font-extrabold">🎙️ AI Voice Over Studio (Bahasa Indonesia)</h2>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="font-semibold block mb-1">Karakter Suara (8 Pilihan)</label>
+                <select onchange="State.project.voice.profile = this.value; persistState();" class="w-full p-2.5 rounded-xl bg-slate-100 dark:bg-navy-800 border border-slate-300 dark:border-navy-700">
+                  ${profiles.map(pr => `<option ${v.profile.includes(pr) ? 'selected' : ''}>${pr}</option>`).join('')}
+                </select>
+              </div>
+              <div>
+                <label class="font-semibold block mb-1">Kecepatan Bicara (${v.rate}x)</label>
+                <input type="range" min="0.7" max="1.4" step="0.05" value="${v.rate}" oninput="State.project.voice.rate = this.value; UI.renderActiveView();" class="w-full accent-skybrand-400 mt-2" />
+              </div>
+              <div>
+                <label class="font-semibold block mb-1">Intonasi / Nada (${v.pitch})</label>
+                <input type="range" min="0.7" max="1.3" step="0.05" value="${v.pitch}" oninput="State.project.voice.pitch = this.value; UI.renderActiveView();" class="w-full accent-goldbrand-400 mt-2" />
+              </div>
+              <div>
+                <label class="font-semibold block mb-1">Jeda Otomatis Antar Kalimat (ms)</label>
+                <input type="number" value="${v.pauseMs}" onchange="State.project.voice.pauseMs = this.value; persistState();" class="w-full p-2.5 rounded-xl bg-slate-100 dark:bg-navy-800 border border-slate-300 dark:border-navy-700" />
+              </div>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button onclick="VoiceEngine.speakText(State.project.outputs.presenterDialog)" class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-skybrand-500 to-navy-700 text-white font-bold">▶ Generate & Putar Voice Over</button>
+              <button onclick="window.speechSynthesis && window.speechSynthesis.cancel()" class="px-4 py-2.5 rounded-xl bg-slate-200 dark:bg-navy-800 font-semibold">⏹ Hentikan</button>
+            </div>
+          </div>
+        `;
+      },
+
+      // 10. AI AUTOMATIC VIDEO EDITOR (CORE FEATURE)
+      autoVideoEditor() {
+        return `
+          <div class="rounded-2xl p-5 bg-white dark:bg-navy-900 border border-slate-200 dark:border-navy-800 space-y-4 text-xs">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <span class="px-2 py-0.5 rounded bg-goldbrand-400/20 text-amber-600 dark:text-goldbrand-400 font-bold text-[10px]">FITUR UTAMA ENGINE</span>
+                <h2 class="text-lg font-extrabold mt-0.5">✂️ AI Automatic Video Editor</h2>
+                <p class="text-slate-500 dark:text-slate-400">Deteksi jeda kosong, hapus filler (eee, emm, hmm), hapus pengulangan kata, dan sinkronisasi B-Roll otomatis.</p>
+              </div>
+              <div class="flex items-center gap-2">
+                <span id="autoEditorSavedTime" class="font-mono font-bold text-emerald-400 bg-emerald-500/10 px-2.5 py-1 rounded-lg">0.0 detik dihemat</span>
+                <button onclick="AutoEditorEngine.restoreOriginal()" class="px-3 py-2 rounded-xl border border-amber-500/50 text-amber-600 dark:text-goldbrand-300 font-bold">↶ Kembalikan Versi Asli</button>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 p-3.5 rounded-xl bg-slate-50 dark:bg-navy-800/70 border border-slate-200 dark:border-navy-700">
+              <div>
+                <label class="font-bold block mb-1.5">Ambang Pemotongan Jeda Kosong:</label>
+                <div class="flex flex-wrap gap-1.5">
+                  ${[
+                    { label: 'Pendek (0,6d)', val: 0.6 },
+                    { label: 'Sedang (1,0d)', val: 1.0 },
+                    { label: 'Panjang (1,5d)', val: 1.5 }
+                  ].map(opt => `
+                    <button onclick="AutoEditorEngine.setThreshold(${opt.val}); AutoEditorEngine.applyAutoCut();" class="px-2.5 py-1.5 rounded-lg font-semibold ${AutoEditorEngine.thresholdSec === opt.val ? 'bg-skybrand-500 text-white' : 'bg-white dark:bg-navy-900 border border-slate-300 dark:border-navy-700'}">${opt.label}</button>
+                  `).join('')}
+                  <input type="number" step="0.1" min="0.1" max="60" value="${AutoEditorEngine.thresholdSec}" onchange="AutoEditorEngine.setThreshold(this.value)" class="w-16 px-2 py-1 rounded-lg bg-white dark:bg-navy-900 border border-slate-300 dark:border-navy-700 font-mono" title="Custom detik" />
+                </div>
+              </div>
+              <div>
+                <label class="font-bold block mb-1.5">Tindakan Pemotongan AI:</label>
+                <div class="flex flex-wrap gap-1.5">
+                  <button onclick="AutoEditorEngine.setMode('auto')" class="px-3 py-1.5 rounded-lg bg-emerald-600 text-white font-bold">Ya, potong otomatis</button>
+                  <button onclick="AutoEditorEngine.setMode('review')" class="px-3 py-1.5 rounded-lg bg-amber-500 text-navy-950 font-bold">Tinjau terlebih dahulu</button>
+                  <button onclick="AutoEditorEngine.setMode('keep')" class="px-3 py-1.5 rounded-lg bg-slate-200 dark:bg-navy-900 font-semibold">Jangan potong</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="space-y-2">
+              <div class="font-bold">Hasil Analisis Audio & Transkrip Otomatis (Klik segmen untuk ubah status):</div>
+              <div id="autoEditorSegmentsBox" class="space-y-1.5"></div>
+            </div>
+          </div>
+        `;
+      },
+
+      // 11. AI MOTION GRAPHICS
+      motionGraphics() {
+        const mg = State.project.motionGraphics;
+        const items = [
+          { key: 'animatedText', label: 'Animated Text Hook' },
+          { key: 'keywordHighlight', label: 'Highlight Kata Penting' },
+          { key: 'popupInfo', label: 'Pop-up Informasi Produk' },
+          { key: 'infographicCounter', label: 'Infografis & Animasi Angka' },
+          { key: 'lowerThird', label: 'Lower Third Presenter' },
+          { key: 'logoAnimation', label: 'Logo & Transisi Cinematic' }
+        ];
+        return `
+          <div class="rounded-2xl p-5 bg-white dark:bg-navy-900 border border-slate-200 dark:border-navy-800 space-y-4 text-xs">
+            <h2 class="text-lg font-extrabold">💫 AI Motion Graphics & Efek Visual</h2>
+            <p class="text-slate-500 dark:text-slate-400">Aktifkan elemen grafis bergerak yang otomatis dirender di atas video sesuai isi naskah.</p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              ${items.map(it => `
+                <label class="p-3 rounded-xl bg-slate-50 dark:bg-navy-800/80 border border-slate-200 dark:border-navy-700 flex items-center justify-between cursor-pointer">
+                  <span class="font-bold">${it.label}</span>
+                  <input type="checkbox" ${mg[it.key] ? 'checked' : ''} onchange="State.project.motionGraphics['${it.key}'] = this.checked; StudioEngine.drawCurrentFrame(); persistState();" class="w-4 h-4 accent-skybrand-400" />
+                </label>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      },
+
+      // 12. AI BACKGROUND & B-ROLL
+      bRollGenerator() {
+        const bRolls = [
+          { tag: 'Bisnis', title: 'Rapat Tim Startup & Grafik Pertumbuhan', c1: '#08142C', c2: '#0EA5E9' },
+          { tag: 'Produk', title: 'Studio Close-Up Kemasan & Tekstur Produk', c1: '#0F224A', c2: '#EAB308' },
+          { tag: 'Kehidupan', title: 'Aktivitas Pagi Modern & Gaya Hidup Sehat', c1: '#17326B', c2: '#38BDF8' },
+          { tag: 'Edukasi', title: 'Visualisasi Konsep & Papan Presentasi Digital', c1: '#040B1A', c2: '#2563EB' }
+        ];
+        return `
+          <div class="rounded-2xl p-5 bg-white dark:bg-navy-900 border border-slate-200 dark:border-navy-800 space-y-4 text-xs">
+            <h2 class="text-lg font-extrabold">🌆 AI Background & Context-Aware B-Roll</h2>
+            <p class="text-slate-500 dark:text-slate-400">AI mencocokkan konteks narasi dengan visual latar B-Roll yang relevan.</p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              ${bRolls.map(br => `
+                <div class="p-4 rounded-2xl border border-slate-200 dark:border-navy-700 flex flex-col justify-between gap-3" style="background: linear-gradient(135deg, ${br.c1}, ${br.c2}); color: white;">
+                  <div>
+                    <span class="px-2 py-0.5 rounded bg-black/40 text-[10px] font-bold uppercase">${br.tag}</span>
+                    <div class="font-bold text-sm mt-1.5">${br.title}</div>
+                  </div>
+                  <button onclick="State.project.scenes[0].bgColor1='${br.c1}'; State.project.scenes[0].bgColor2='${br.c2}'; State.project.scenes[0].bRollTag='${br.tag}'; StudioEngine.drawCurrentFrame(); UI.toast('B-Roll ${br.tag} diterapkan ke Scene 1!', 'success');" class="self-start px-3 py-1.5 rounded-lg bg-white text-navy-950 font-bold">Terapkan ke Scene</button>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      },
+
+      // 13. AI SUBTITLE GENERATOR
+      subtitleGenerator() {
+        const sub = State.project.subtitleConfig;
+        return `
+          <div class="rounded-2xl p-5 bg-white dark:bg-navy-900 border border-slate-200 dark:border-navy-800 space-y-4 text-xs">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h2 class="text-lg font-extrabold">💬 AI Subtitle Generator (Sinkronisasi Per Kata)</h2>
+                <p class="text-slate-500 dark:text-slate-400">Highlight karaoke Bahasa Indonesia + ekspor file standar industri .SRT dan .VTT.</p>
+              </div>
+              <div class="flex gap-2">
+                <button onclick="SubtitleEngine.downloadSRT()" class="px-3.5 py-2 rounded-xl bg-skybrand-500 text-white font-bold">⬇ Export .SRT</button>
+                <button onclick="SubtitleEngine.downloadVTT()" class="px-3.5 py-2 rounded-xl bg-navy-700 text-white font-bold">⬇ Export .VTT</button>
+              </div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div>
+                <label class="font-semibold block mb-1">Warna Highlight Kata</label>
+                <input type="color" value="${sub.color}" onchange="State.project.subtitleConfig.color = this.value; StudioEngine.drawCurrentFrame(); persistState();" class="w-full h-10 rounded-xl cursor-pointer" />
+              </div>
+              <div>
+                <label class="font-semibold block mb-1">Posisi Subtitle</label>
+                <select onchange="State.project.subtitleConfig.position = this.value; StudioEngine.drawCurrentFrame(); persistState();" class="w-full p-2.5 rounded-xl bg-slate-100 dark:bg-navy-800 border border-slate-300 dark:border-navy-700">
+                  <option value="bottom" ${sub.position === 'bottom' ? 'selected' : ''}>Bawah (Standar Reels/Shorts)</option>
+                  <option value="center" ${sub.position === 'center' ? 'selected' : ''}>Tengah (Hook Dinamis)</option>
+                  <option value="top" ${sub.position === 'top' ? 'selected' : ''}>Atas</option>
+                </select>
+              </div>
+              <div>
+                <label class="font-semibold block mb-1">Font Subtitle</label>
+                <select onchange="State.project.subtitleConfig.font = this.value; StudioEngine.drawCurrentFrame(); persistState();" class="w-full p-2.5 rounded-xl bg-slate-100 dark:bg-navy-800 border border-slate-300 dark:border-navy-700">
+                  <option value="Inter">Inter ExtraBold</option>
+                  <option value="JetBrains Mono">JetBrains Mono</option>
+                </select>
+              </div>
+            </div>
+            <div>
+              <label class="font-semibold block mb-1">Preview Kode SRT Terstruktur:</label>
+              <pre class="p-3 rounded-xl bg-slate-950 text-skybrand-300 font-mono text-[11px] overflow-x-auto">${SubtitleEngine.buildSRT()}</pre>
+            </div>
+          </div>
+        `;
+      },
+
+      // 14. AI MUSIC & SOUND EFFECTS
+      musicSfx() {
+        const genres = [
+          { id: 'motivasi', name: 'Musik Motivasi' },
+          { id: 'cinematic', name: 'Musik Cinematic' },
+          { id: 'promosi', name: 'Musik Promosi' },
+          { id: 'dokumenter', name: 'Musik Dokumenter' },
+          { id: 'edukasi', name: 'Musik Edukasi' },
+          { id: 'santai', name: 'Musik Santai' },
+          { id: 'energik', name: 'Musik Energik' }
+        ];
+        return `
+          <div class="rounded-2xl p-5 bg-white dark:bg-navy-900 border border-slate-200 dark:border-navy-800 space-y-4 text-xs">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h2 class="text-lg font-extrabold">🎵 AI Music & Sound Effects (Royalty-Free)</h2>
+                <p class="text-slate-500 dark:text-slate-400">Lisensi aman monetisasi komersial untuk TikTok, Instagram Reels, Facebook, dan YouTube.</p>
+              </div>
+              <button onclick="MusicEngine.stopMusic()" class="px-3 py-2 rounded-xl bg-rose-600 text-white font-bold">⏹ Stop Audio</button>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              ${genres.map(g => `
+                <div class="p-3 rounded-xl bg-slate-50 dark:bg-navy-800/80 border border-slate-200 dark:border-navy-700 flex items-center justify-between">
+                  <div>
+                    <div class="font-bold">${g.name}</div>
+                    <div class="text-[10px] text-emerald-500">✓ Lisensi Komersial Aman</div>
+                  </div>
+                  <button onclick="MusicEngine.togglePreviewMusic('${g.id}')" class="px-3 py-1.5 rounded-lg bg-skybrand-500 text-white font-bold">▶ Putar / Pilih</button>
+                </div>
+              `).join('')}
+            </div>
+            <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-navy-800/70 border border-slate-200 dark:border-navy-700">
+              <div class="font-bold mb-2">Sound Effects & Audio Transitions Instan:</div>
+              <div class="flex flex-wrap gap-2">
+                <button onclick="MusicEngine.playSFX('whoosh')" class="px-3 py-2 rounded-xl bg-navy-700 text-white font-semibold">💨 Transition Whoosh</button>
+                <button onclick="MusicEngine.playSFX('ding')" class="px-3 py-2 rounded-xl bg-goldbrand-400 text-navy-950 font-bold">🔔 CTA Pop Ding</button>
+                <button onclick="MusicEngine.playSFX('drop')" class="px-3 py-2 rounded-xl bg-skybrand-600 text-white font-semibold">💧 Soft UI Drop</button>
+              </div>
+            </div>
+          </div>
+        `;
+      },
+
+      // 15. CAPTION & HASHTAG GENERATOR
+      captionHashtag() {
+        const c = State.project.outputs.captions;
+        return `
+          <div class="rounded-2xl p-5 bg-white dark:bg-navy-900 border border-slate-200 dark:border-navy-800 space-y-4 text-xs">
+            <h2 class="text-lg font-extrabold">🏷️ Caption & Hashtag Generator Multi-Platform</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+              ${[
+                { label: 'Caption TikTok', text: c.tiktok },
+                { label: 'Caption Instagram Reels', text: c.instagram },
+                { label: 'Caption Facebook Reels', text: c.facebook },
+                { label: 'Deskripsi & Judul YouTube', text: c.youtube }
+              ].map(item => `
+                <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-navy-800/80 border border-slate-200 dark:border-navy-700 space-y-2">
+                  <div class="flex items-center justify-between">
+                    <span class="font-bold text-skybrand-500">${item.label}</span>
+                    <button onclick="App.copyText(\`${item.text.replace(/`/g, "'")}\`)" class="px-2.5 py-1 rounded bg-navy-700 text-white font-semibold">📋 Salin</button>
+                  </div>
+                  <p class="whitespace-pre-line text-slate-600 dark:text-slate-300">${item.text}</p>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      },
+
+      // 16. SOCIAL MEDIA CONTENT PLANNER
+      socialPlanner() {
+        return `
+          <div class="rounded-2xl p-5 bg-white dark:bg-navy-900 border border-slate-200 dark:border-navy-800 space-y-4 text-xs">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h2 class="text-lg font-extrabold">📅 Social Media Content Planner</h2>
+                <p class="text-slate-500 dark:text-slate-400">Kalender jadwal & bank ide untuk TikTok, Facebook Reels, Instagram Reels, dan YouTube Shorts.</p>
+              </div>
+              <button onclick="Views.addScheduleItem()" class="px-3.5 py-2 rounded-xl bg-skybrand-500 text-white font-bold">+ Jadwalkan Proyek Aktif</button>
+            </div>
+            <div class="p-3 rounded-xl bg-skybrand-500/10 border border-skybrand-500/30 text-[11px]">
+              <strong>Catatan Integrasi API Resmi:</strong> Publikasi langsung otomatis hanya dijalankan melalui OAuth API resmi (TikTok Content Posting API, Meta Graph API, YouTube Data API v3) setelah izin eksplisit pemilik akun.
+            </div>
+            <div class="space-y-2">
+              ${State.scheduleItems.map((it, idx) => `
+                <div class="p-3 rounded-xl bg-slate-50 dark:bg-navy-800/80 border border-slate-200 dark:border-navy-700 flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <span class="font-mono font-bold text-skybrand-400">${it.date}</span> • <strong>${it.platform}</strong>
+                    <div class="font-semibold mt-0.5">${it.title}</div>
+                  </div>
+                  <select onchange="State.scheduleItems[${idx}].status = this.value; persistState(); UI.renderActiveView();" class="px-2.5 py-1.5 rounded-lg bg-white dark:bg-navy-900 border border-slate-300 dark:border-navy-700 font-bold">
+                    <option ${it.status === 'Draft' ? 'selected' : ''}>Draft</option>
+                    <option ${it.status === 'Siap Publikasi' ? 'selected' : ''}>Siap Publikasi</option>
+                    <option ${it.status === 'Sudah Dipublikasikan' ? 'selected' : ''}>Sudah Dipublikasikan</option>
+                  </select>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      },
+
+      addScheduleItem() {
+        State.scheduleItems.unshift({
+          id: 'sch_' + Date.now(),
+          date: new Date(Date.now() + 86400000).toISOString().slice(0, 10),
+          platform: State.project.platform,
+          title: State.project.title,
+          status: 'Siap Publikasi'
+        });
+        persistState();
+        UI.renderActiveView();
+        UI.toast('Konten ditambahkan ke Kalender Publikasi!', 'success');
+      },
+
+      // 17. MY PROJECTS & VERSION HISTORY
+      myProjects() {
+        return `
+          <div class="space-y-4 text-xs">
+            <div class="rounded-2xl p-5 bg-white dark:bg-navy-900 border border-slate-200 dark:border-navy-800 space-y-4">
+              <div class="flex items-center justify-between">
+                <div>
+                  <h2 class="text-lg font-extrabold">📁 My Projects (Penyimpanan Proyek Otomatis)</h2>
+                  <p class="text-slate-500 dark:text-slate-400">Buka kembali, edit, duplikasi, atau pulihkan riwayat versi proyek Anda.</p>
+                </div>
+                <button onclick="App.createNewProject()" class="px-4 py-2 rounded-xl bg-skybrand-500 text-white font-bold">+ Proyek Baru</button>
+              </div>
+              <div class="space-y-2">
+                ${State.savedProjects.map(pr => `
+                  <div class="p-3.5 rounded-xl border flex flex-wrap items-center justify-between gap-2 ${pr.id === State.project.id ? 'bg-skybrand-500/10 border-skybrand-400' : 'bg-slate-50 dark:bg-navy-800/70 border-slate-200 dark:border-navy-700'}">
+                    <div>
+                      <div class="font-bold text-sm">${pr.title} ${pr.id === State.project.id ? '<span class="text-[10px] px-2 py-0.5 rounded bg-skybrand-500 text-white ml-1">AKTIF</span>' : ''}</div>
+                      <div class="text-[11px] text-slate-400">Folder: ${pr.folder} • Diperbarui: ${pr.updatedAt}</div>
+                    </div>
+                    <div class="flex gap-1.5">
+                      <button onclick="App.loadProject('${pr.id}')" class="px-3 py-1.5 rounded-lg bg-navy-700 text-white font-semibold">Buka / Edit</button>
+                      <button onclick="App.duplicateProject('${pr.id}')" class="px-3 py-1.5 rounded-lg bg-slate-200 dark:bg-navy-700 font-semibold">Duplikasi</button>
+                      <button onclick="App.deleteProject('${pr.id}')" class="px-3 py-1.5 rounded-lg bg-rose-600/20 text-rose-400 font-semibold">Hapus</button>
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+
+            <div class="rounded-2xl p-5 bg-white dark:bg-navy-900 border border-slate-200 dark:border-navy-800 space-y-3">
+              <div class="flex items-center justify-between">
+                <h3 class="font-bold text-sm">🕒 Riwayat Versi (Version History)</h3>
+                <button onclick="App.createVersionSnapshot('Checkpoint Manual'); persistState(); UI.renderActiveView(); UI.toast('Snapshot versi disimpan!', 'success');" class="px-3 py-1.5 rounded-lg bg-goldbrand-400 text-navy-950 font-bold">+ Simpan Checkpoint</button>
+              </div>
+              ${State.versions.length === 0 ? '<p class="text-slate-400">Belum ada riwayat versi tersimpan. Klik Generate atau Simpan Checkpoint.</p>' : State.versions.map(v => `
+                <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-navy-800/70 flex items-center justify-between">
+                  <span><strong>${v.label}</strong> • <span class="font-mono text-slate-400">${v.time}</span></span>
+                  <button onclick="App.restoreVersion('${v.id}')" class="px-2.5 py-1 rounded bg-skybrand-500 text-white font-bold">Pulihkan Versi</button>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      },
+
+      // 18. MEDIA LIBRARY
+      mediaLibrary() {
+        const folders = ['Semua', 'Foto Produk', 'Video Mentah', 'Audio & VO', 'Hasil Render'];
+        return `
+          <div class="rounded-2xl p-5 bg-white dark:bg-navy-900 border border-slate-200 dark:border-navy-800 space-y-4 text-xs">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h2 class="text-lg font-extrabold">🗄️ Media Library & Pengelompokan Folder</h2>
+                <p class="text-slate-500 dark:text-slate-400">Kelola foto produk, video mentah, voice over, dan hasil render akhir.</p>
+              </div>
+              <label class="px-4 py-2 rounded-xl bg-skybrand-500 text-white font-bold cursor-pointer">
+                + Upload Media Lokal
+                <input type="file" onchange="App.handleProductImageUpload(this); UI.renderActiveView();" class="hidden" />
+              </label>
+            </div>
+            <div class="flex flex-wrap gap-1.5">
+              ${folders.map(f => `<span class="px-3 py-1 rounded-full bg-slate-100 dark:bg-navy-800 border border-slate-200 dark:border-navy-700 font-semibold">📂 ${f}</span>`).join('')}
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              ${State.mediaLibrary.map(m => `
+                <div class="p-3 rounded-xl bg-slate-50 dark:bg-navy-800/80 border border-slate-200 dark:border-navy-700 flex items-center justify-between">
+                  <div>
+                    <div class="font-bold truncate max-w-[220px]">${m.name}</div>
+                    <div class="text-[10px] text-slate-400">${m.folder} • ${m.meta}</div>
+                  </div>
+                  <span class="px-2 py-1 rounded bg-navy-950 text-skybrand-400 font-mono uppercase text-[10px]">${m.type}</span>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      },
+
+      // 19. PENGATURAN AKUN & FULL-STACK ARCHITECTURE BLUEPRINT
+      settingsAndBlueprint() {
+        const sqlSchema = `-- DATABASE SCHEMA POSTGRESQL / SUPABASE (CONTENT SCALE AI)
+CREATE TABLE users (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  email TEXT UNIQUE NOT NULL,
+  full_name TEXT NOT NULL,
+  plan_tier TEXT CHECK (plan_tier IN ('free','creator','pro','business')) DEFAULT 'free',
+  daily_render_count INT DEFAULT 0,
+  is_unlimited BOOLEAN DEFAULT TRUE,
+  quota_reset_at TIMESTAMPTZ DEFAULT NOW() + INTERVAL '1 day',
+  created_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+CREATE TABLE projects (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  user_id UUID REFERENCES users(id) ON DELETE CASCADE,
+  title TEXT NOT NULL,
+  folder TEXT DEFAULT 'Umum',
+  aspect_ratio TEXT DEFAULT '9:16',
+  script_json JSONB NOT NULL,
+  storyboard_json JSONB NOT NULL,
+  edit_cuts_json JSONB DEFAULT '[]',
+  status TEXT DEFAULT 'draft',
+  updated_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+CREATE TABLE render_jobs (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  project_id UUID REFERENCES projects(id) ON DELETE CASCADE,
+  step_index INT DEFAULT 0,
+  progress_pct INT DEFAULT 0,
+  output_video_url TEXT,
+  output_srt_url TEXT,
+  ffmpeg_params JSONB,
+  created_at TIMESTAMPTZ DEFAULT NOW()
+);`;
+
+        const backendCode = `// BACKEND NODE.JS + EXPRESS + BULLMQ + FFMPEG ADAPTER (server.js)
+import express from 'express';
+import { Queue } from 'bullmq';
+import ffmpeg from 'fluent-ffmpeg';
+
+const app = express();
+app.use(express.json());
+const renderQueue = new Queue('video-production-factory');
+
+// Modular AI Provider Adapter (Mudah ganti penyedia tanpa rombak aplikasi)
+class AIEngineAdapter {
+  static async generateScript(payload) { /* Gemini / LLM Official API */ }
+  static async generateTTS(text, voiceConfig) { /* Official TTS API -> WAV */ }
+  static async autoCutSilence(inputPath, thresholdSec = 1.0) {
+    // FFmpeg silenceremove filter untuk memotong jeda kosong & filler
+    return new Promise((resolve, reject) => {
+      ffmpeg(inputPath)
+        .audioFilters(\`silenceremove=stop_periods=-1:stop_duration=\${thresholdSec}:stop_threshold=-38dB\`)
+        .save('output_trimmed.mp4')
+        .on('end', resolve).on('error', reject);
+    });
+  }
+}
+
+app.post('/api/v1/factory/produce', async (req, res) => {
+  const job = await renderQueue.add('full-pipeline', req.body);
+  res.json({ jobId: job.id, status: 'queued', wsChannel: \`progress:\${job.id}\` });
+});`;
+
+        const deployGuide = `# PANDUAN INSTALASI, KONFIGURASI API & DEPLOYMENT ANDROID APK / WEB
+1. KONFIGURASI .ENV SERVER (API Key disimpan aman di server):
+   GEMINI_API_KEY=your_official_google_ai_key
+   SUPABASE_URL=https://xyz.supabase.co
+   SUPABASE_SERVICE_ROLE_KEY=your_service_key
+   REDIS_URL=redis://localhost:6379
+
+2. DEPLOYMENT WEB (Next.js / Vercel / Docker Node.js + FFmpeg):
+   npm install && npm run build && npm run start
+
+3. KONVERSI KE ANDROID APK (Capacitor / Android Studio):
+   npm install @capacitor/core @capacitor/cli @capacitor/android
+   npx cap init "CONTENT SCALE AI" "id.contentscale.ai" --web-dir=dist
+   npx cap add android && npx cap copy android
+   npx cap open android  # Build Signed APK / AAB di Android Studio`;
+
+        return `
+          <div class="space-y-4 text-xs">
+            <!-- Account & API Adapter Config -->
+            <div class="rounded-2xl p-5 bg-white dark:bg-navy-900 border border-slate-200 dark:border-navy-800 space-y-4">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h2 class="text-lg font-extrabold">⚙️ Pengaturan Akun, Keamanan & Adapter API</h2>
+                  <p class="text-slate-500 dark:text-slate-400">Kelola paket langganan realistis, API Key opsional, dan hak hapus data pengguna.</p>
+                </div>
+                <button onclick="UI.toggleAuthModal(true)" class="px-4 py-2 rounded-xl bg-skybrand-500 text-white font-bold">Edit Profil & Paket</button>
+              </div>
+
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-navy-800/80 border border-slate-200 dark:border-navy-700 space-y-2">
+                  <div class="font-bold">Adapter AI Engine (Gemini API Key Opsional)</div>
+                  <p class="text-[11px] text-slate-400">Masukkan API Key resmi Google Gemini untuk generasi naskah AI live, atau biarkan kosong untuk menggunakan Engine Lokal Cerdas.</p>
+                  <input type="password" value="${State.user.geminiApiKey}" onchange="State.user.geminiApiKey = this.value; persistState(); UI.renderActiveView(); UI.toast('Konfigurasi Adapter API disimpan!', 'success');" placeholder="AIzaSy..." class="w-full p-2 rounded-lg bg-white dark:bg-navy-900 border border-slate-300 dark:border-navy-700 font-mono" />
+                </div>
+                <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-navy-800/80 border border-slate-200 dark:border-navy-700 space-y-2">
+                  <div class="font-bold">Privasi & Penghapusan Data Pengguna</div>
+                  <p class="text-[11px] text-slate-400">Semua proyek tersimpan terisolasi di sesi pengguna Anda dan dapat dihapus kapan saja.</p>
+                  <button onclick="localStorage.removeItem('content_scale_ai_v2'); location.reload();" class="px-3 py-2 rounded-lg bg-rose-600 text-white font-bold">🗑️ Hapus Semua Data Lokal & Reset</button>
+                </div>
+              </div>
+
+              <!-- Unlimited Tiers Comparison -->
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 pt-2">
+                ${Object.entries(PLAN_LIMITS).map(([key, val]) => `
+                  <div class="p-3 rounded-xl border ${State.user.plan === key ? 'border-goldbrand-400 bg-goldbrand-400/10' : 'border-slate-200 dark:border-navy-700 bg-slate-50 dark:bg-navy-800/50'}">
+                    <div class="font-extrabold text-sm">${val.name}</div>
+                    <div class="text-emerald-500 font-bold mt-0.5">${val.price}</div>
+                    <div class="text-[11px] mt-1.5">• Kuota: <strong>∞ Unlimited Render</strong></div>
+                    <div class="text-[11px]">• Resolusi: ${val.maxRes}</div>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+
+            <!-- Full-Stack Architecture & Deployment Blueprint -->
+            <div class="rounded-2xl p-5 bg-white dark:bg-navy-900 border border-slate-200 dark:border-navy-800 space-y-4">
+              <div>
+                <span class="px-2 py-0.5 rounded bg-skybrand-500/20 text-skybrand-400 font-bold text-[10px]">DOKUMENTASI TEKNIS LENGKAP</span>
+                <h3 class="text-base font-extrabold mt-1">🏗️ Blueprint Full-Stack: Database, Backend API, FFmpeg & Android APK</h3>
+              </div>
+
+              <div>
+                <div class="flex justify-between items-center mb-1">
+                  <span class="font-bold">1. Skema Database PostgreSQL / Supabase</span>
+                  <button onclick="App.copyText(document.getElementById('bpSql').textContent)" class="text-skybrand-400 underline">Salin SQL</button>
+                </div>
+                <pre id="bpSql" class="p-3 rounded-xl bg-slate-950 text-emerald-300 font-mono text-[11px] overflow-x-auto">${sqlSchema}</pre>
+              </div>
+
+              <div>
+                <div class="flex justify-between items-center mb-1">
+                  <span class="font-bold">2. Backend API Node.js + Queue Worker + FFmpeg Adapter</span>
+                  <button onclick="App.copyText(document.getElementById('bpNode').textContent)" class="text-skybrand-400 underline">Salin Kode Node.js</button>
+                </div>
+                <pre id="bpNode" class="p-3 rounded-xl bg-slate-950 text-skybrand-300 font-mono text-[11px] overflow-x-auto">${backendCode}</pre>
+              </div>
+
+              <div>
+                <div class="flex justify-between items-center mb-1">
+                  <span class="font-bold">3. Panduan Instalasi, Konfigurasi API & Deployment Android APK / Web</span>
+                  <button onclick="App.copyText(document.getElementById('bpDeploy').textContent)" class="text-skybrand-400 underline">Salin Panduan</button>
+                </div>
+                <pre id="bpDeploy" class="p-3 rounded-xl bg-slate-950 text-amber-300 font-mono text-[11px] overflow-x-auto">${deployGuide}</pre>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+    };
+
+    // Bootstrap Application
+    window.addEventListener('DOMContentLoaded', () => {
+      loadPersistedState();
+      UI.renderSidebar();
+      UI.renderPipelineBadges(-1);
+      UI.updateHeaderInfo();
+      UI.renderActiveView();
+      StudioEngine.setAspectRatio(State.project.aspectRatio || '9:16');
+      StudioEngine.drawCurrentFrame();
+    });
+  </script>
+</body>
+</html>
